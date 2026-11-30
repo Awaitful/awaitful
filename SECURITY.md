@@ -1,7 +1,8 @@
 # Security policy
 
-Awaitful runs inside people's editors and moves real money, so security reports get read with
-attention and gratitude. If you think you have found a vulnerability, we want to hear about it.
+Awaitful runs on people's machines, in their editors and browsers, and moves real money, so security
+reports get read with attention and gratitude. If you think you have found a vulnerability, we want
+to hear about it.
 
 ## Reporting
 
@@ -10,8 +11,8 @@ Email **security@awaitful.com**. A machine-readable contact lives at
 
 Helpful in a report:
 
-- What you found and where (the extension, the API at awaitful.com, the web dashboard, or the
-  npx installer).
+- What you found and where (the VS Code extension, the browser extension, the Mac app, the API at
+  awaitful.com, the web dashboard, or the npx installer).
 - Steps to reproduce, or a proof of concept.
 - What you think the impact is. If it touches money movement, the ledger, or anything that
   leaves a developer's machine, say so - those reports go first.
@@ -22,11 +23,13 @@ otherwise; credit in the changelog is yours if you want it.
 
 ## Scope
 
-- The `awaitful.awaitful` VS Code extension and the `awaitful` npm installer (this repository).
+- Everything in this repository: the `awaitful.awaitful` VS Code extension, the browser extension
+  for Chrome, Edge and Firefox, the Mac app, and the `awaitful` npm installer.
 - The API and web dashboard at awaitful.com.
 
 The most sensitive properties, in order: nothing may read code, prompts, or files from a
-developer's machine (see [PRIVACY.md](./PRIVACY.md) - the egress list is enforced by a CI test);
+developer's machine, or what anyone types or the AI writes on an AI chat site (see
+[PRIVACY.md](./PRIVACY.md) - the egress list is enforced by a CI test);
 the editor must never be left broken by the patch engine; and no event may bill or pay twice.
 
 ## Safe harbor

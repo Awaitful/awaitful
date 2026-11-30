@@ -1,0 +1,79 @@
+/*
+  Awaitful motion tokens.
+  ────────────────────────────────────────────────────────────────────────────
+  The rules these encode (Emil Kowalski's, and they are not negotiable per-file):
+
+  1. Under 300ms. Anything slower reads as lag, not polish. Default is 150-200ms.
+  2. ease-out for things entering or leaving: fast at the start, settling at the
+     end, which is what "responsive" feels like. ease-in-out only for an element
+     already on screen moving between two states.
+  3. Custom curves, never the CSS keywords. `ease-out` the keyword is limp.
+  4. Animate transform and opacity ONLY. Anything else touches layout or paint
+     and drops frames.
+  5. Use CSS TRANSITIONS, not @keyframes, for state-driven UI. A transition
+     retargets mid-flight when the user changes their mind; a keyframe restarts
+     from zero and looks broken.
+  6. Never enter from scale(0). Start near 0.93 so growth reads as physical
+     rather than cartoonish.
+  7. Do not animate high-frequency actions. If a user does it fifty times a day,
+     the animation is a tax, not a delight.
+
+  The website's JS motion (packages/web/src/lib/motion.ts) mirrors these exact values so a CSS
+  transition and a motion `m.div` next to it feel like the same product. The browser extension has
+  CSS motion only, so it needs no mirror.
+*/
+
+:root {
+  /* ── Easing ───────────────────────────────────────────────────────────────
+     --ease-out is an expo-ish curve: it leaves immediately and lands softly.
+     This is the default for ~90% of the UI. */
+  --ease-out:        cubic-bezier(0.19, 1, 0.22, 1);
+  --ease-in:         cubic-bezier(0.7, 0, 0.84, 0);
+  --ease-in-out:     cubic-bezier(0.45, 0, 0.15, 1);
+  /* One controlled overshoot, reserved for the theme toggle thumb and nothing
+     else. Bounce on utility UI is the tell of an amateur. */
+  --ease-spring:     cubic-bezier(0.34, 1.4, 0.64, 1);
+
+  /* ── Duration ─────────────────────────────────────────────────────────────── */
+  --duration-instant: 100ms;  /* hover tints, tooltip after warm-up */
+  --duration-fast:    150ms;  /* press, focus ring, most micro-interactions */
+  --duration-base:    200ms;  /* popovers, page-content enter, sidebar collapse */
+  --duration-slow:    300ms;  /* the ceiling. Sheets, large layout shifts. */
+
+  /* ── Interaction physics ──────────────────────────────────────────────────── */
+  --press-scale:  0.97;  /* pressed pill. Any smaller and it reads as a glitch. */
+  --enter-scale:  0.93;  /* popovers/dialogs enter from here, never from 0 */
+  --enter-blur:   2px;   /* connective tissue across a state change, used sparingly */
+  --enter-rise:   4px;   /* content settle distance on route enter */
+}
+
+/*
+  Accessibility floor. A user who asked for less motion gets none of the
+  decorative kind, everywhere, without each component having to remember.
+  Durations collapse to ~0 rather than 0 so transitionend still fires and any
+  logic waiting on it does not hang.
+
+  The website's JS motion reads the same preference through useMotionOk() in
+  packages/web/src/lib/motion.ts.
+*/
+@media (prefers-reduced-motion: reduce) {
+  :root {
+    --duration-instant: 0.01ms;
+    --duration-fast:    0.01ms;
+    --duration-base:    0.01ms;
+    --duration-slow:    0.01ms;
+    --press-scale: 1;
+    --enter-scale: 1;
+    --enter-blur:  0px;
+    --enter-rise:  0px;
+  }
+
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}

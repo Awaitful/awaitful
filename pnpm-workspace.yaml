@@ -5,11 +5,13 @@
 # needs no workspace wiring, so it stays standalone.
 packages:
   - 'packages/extension'
+  - 'packages/browser'
   - 'packages/shared'
 # Native build-script decisions (same mechanism the monorepo uses). esbuild and the
 # vsce signing helper build; keytar is an unused transitive dependency of @vscode/vsce,
-# so its native build is explicitly skipped.
+# so its native build is explicitly skipped. sharp draws the browser extension's icons.
 allowBuilds:
   esbuild: true
   '@vscode/vsce-sign': true
   keytar: false
+  sharp: true

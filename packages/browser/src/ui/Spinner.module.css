@@ -1,0 +1,17 @@
+/*
+  The website's spinner (packages/web/src/components/ui/Spinner.module.css): the same ring, colours
+  and speed. Under reduced motion the shared motion layer stops every animation, so it holds still,
+  exactly as the website's does.
+*/
+.spinner {
+  display: inline-block;
+  flex-shrink: 0;
+  border-radius: var(--radius-full);
+  border: 2px solid var(--color-border-strong);
+  border-top-color: var(--color-text-tertiary);
+  animation: spin 0.65s linear infinite;
+}
+
+@keyframes spin {
+  to { transform: rotate(360deg); }
+}

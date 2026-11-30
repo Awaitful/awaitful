@@ -11,7 +11,7 @@
  * requiring `email` after this corridor was first documented). So the field patterns here are deliberately
  * PERMISSIVE - they catch a typo early and keep the developer out of a pointless round-trip; they do not
  * try to out-validate the rail. Reconcile a corridor against
- * `GET /v1/quotes/{quoteId}/account-requirements` before opening it, and after any Wise changelog entry
+ * `GET /2026Q3/quotes/{quoteId}/account-requirements` before opening it, and after any Wise changelog entry
  * that touches it.
  */
 
@@ -78,7 +78,7 @@ export interface PayoutCorridorMethod {
    * rejected by the rail at the final step - the developer needs to know that before they type, not after.
    */
   holderNote?: string;
-  /** The rail's recipient type - Wise's `type` on POST /v1/accounts. */
+  /** The rail's recipient type - Wise's `type` on POST /2026Q3/accounts. */
   recipientType: string;
   fields: readonly PayoutCorridorField[];
   /**
@@ -287,13 +287,13 @@ const BRAZIL: PayoutCorridor = {
 // each. `EURO_AREA_OVERRIDES` is how a single country diverges without disturbing the other twenty.
 //
 // RECONCILED against the sandbox (2026-09-06, business profile, BALANCE payIn + BANK_TRANSFER payOut, the
-// exact route `initiatePayout` uses), end to end through `POST /v1/transfers` rather than stopping at
+// exact route `initiatePayout` uses), end to end through `POST /transfers` rather than stopping at
 // recipient creation. Stopping early is precisely what would have hidden the address requirement:
-//   - `POST /v1/transfer-requirements` returns NO required regulatory field for EUR (nor for GBP, SEK or
+//   - `POST /transfer-requirements` returns NO required regulatory field for EUR (nor for GBP, SEK or
 //     PLN). Brazil's `transferNature` and India's cascading `transferPurpose` have no analogue here, so
 //     `resolveTransferDetails` finds nothing to fill and the transfer is not pausable for a missing
 //     declaration. Re-check per corridor before opening one; it is not a property of Europe in general.
-//   - It also reports nothing missing when the recipient has NO ADDRESS, and `POST /v1/accounts` creates
+//   - It also reports nothing missing when the recipient has NO ADDRESS, and `POST /accounts` creates
 //     that recipient happily - yet the transfer is then rejected. See `RECIPIENT_ADDRESS_FIELDS` below;
 //     the same is true of the live `indian` and `brazil` types, which is a known open item for them.
 //   - Bulgaria adopted the euro on 2026-01-01 and BGN is no longer routable from USD, so BG belongs in this
@@ -307,9 +307,9 @@ const BRAZIL: PayoutCorridor = {
  * The recipient's own postal address, which Wise requires on the TRANSFER even though it does not require
  * it on the recipient.
  *
- * This one cost a round of verification worth writing down. `POST /v1/accounts` happily creates a recipient
- * with no address at all, and `POST /v1/transfer-requirements` reports nothing further needed - so both of
- * the checks we would naturally trust say "you are done". `POST /v1/transfers` then rejects with
+ * This one cost a round of verification worth writing down. `POST /accounts` happily creates a recipient
+ * with no address at all, and `POST /transfer-requirements` reports nothing further needed - so both of
+ * the checks we would naturally trust say "you are done". `POST /transfers` then rejects with
  * `validation.failure.address.*.empty`. Measured 2026-09-06 against the sandbox for EUR, and the same is
  * true of the live INR and BRL types, so the failure would land at the very last step of a push-last flow.
  *

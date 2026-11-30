@@ -1,27 +1,58 @@
 import { describe, expect, it } from 'vitest';
+import type { z } from 'zod';
 import {
+  AGENT_IDS,
   AdEventSchema,
+  BrowserFamilySchema,
   AdSlateResponseSchema,
   EventBatchSchema,
   GetAdQuerySchema,
   KillswitchResponseSchema,
+  PLACEMENT_IDS,
+  PLACEMENT_PLATFORM,
+  PLATFORM_IDS,
   PlacementIdSchema,
+  PlatformIdSchema,
   RecipeResponseSchema,
   PatchReportRequestSchema,
   GetRecipeQuerySchema,
+  LanguageHintSchema,
+  OsFamilySchema,
+  SiteIdSchema,
 } from '../schemas.js';
+import type { AgentIdSchema } from '../schemas.js';
+import type { AgentId, BrowserFamily, OsFamily, PlacementId, PlatformId, SiteId } from '../types.js';
 import { DEFAULTS } from '../constants.js';
 
+/**
+ * types.ts and schemas.ts state each axis twice - a hand-written union and a zod enum - and nothing
+ * else ties them together. Checked when the package typechecks: a value added to one and forgotten
+ * in the other fails the build here instead of drifting silently.
+ */
+type Same<A, B> = (<T>() => T extends A ? 1 : 2) extends (<T>() => T extends B ? 1 : 2) ? true : false;
+const placementsAgree: Same<z.infer<typeof PlacementIdSchema>, PlacementId> = true;
+const platformsAgree: Same<z.infer<typeof PlatformIdSchema>, PlatformId> = true;
+const agentsAgree: Same<z.infer<typeof AgentIdSchema>, AgentId> = true;
+const sitesAgree: Same<z.infer<typeof SiteIdSchema>, SiteId> = true;
+const browsersAgree: Same<z.infer<typeof BrowserFamilySchema>, BrowserFamily> = true;
+const systemsAgree: Same<z.infer<typeof OsFamilySchema>, OsFamily> = true;
+
 describe('PlacementIdSchema', () => {
+  it('keeps the hand-written unions and the zod enums in step', () => {
+    expect([placementsAgree, platformsAgree, agentsAgree, sitesAgree, browsersAgree, systemsAgree]).toEqual([
+      true, true, true, true, true, true,
+    ]);
+  });
+
   it('accepts valid placement ids', () => {
     const valid = [
       'status-bar',
       'thinking-line',
       'terminal',
-      'browser',
       'chat-banner',
       'menu-bar',
       'hud',
+      'browser-chat-line',
     ] as const;
     for (const id of valid) {
       expect(PlacementIdSchema.parse(id)).toBe(id);
@@ -30,6 +61,61 @@ describe('PlacementIdSchema', () => {
 
   it('rejects unknown placement id', () => {
     expect(() => PlacementIdSchema.parse('unknown')).toThrow();
+  });
+
+  /** `browser` named a client, not a spot on a page, and was never drawn by anything. Browser ad
+   *  formats are `browser-*`; the bare id must not come back. */
+  it('rejects the retired `browser` placement id', () => {
+    expect(() => PlacementIdSchema.parse('browser')).toThrow();
+  });
+});
+
+/**
+ * PRIVACY.md publishes these lists as everything an event can say about the client, the AI and the
+ * website, and cites this test as what holds them. Changing a value here means changing PRIVACY.md in
+ * the same commit.
+ */
+describe('the closed lists PRIVACY.md publishes', () => {
+  it('names exactly these clients, AIs and websites', () => {
+    expect(PLATFORM_IDS).toEqual(['vscode', 'macos', 'browser']);
+    expect(AGENT_IDS).toEqual([
+      'claude-code', 'codex', 'grok', 'copilot', 'cursor',
+      'chatgpt-chat', 'claude-chat', 'gemini-chat', 'grok-chat',
+    ]);
+    expect(SiteIdSchema.options).toEqual(['chatgpt.com', 'claude.ai', 'gemini.google.com', 'grok.com']);
+  });
+
+  it('names exactly these opt-in hints, and a language as its primary subtag alone', () => {
+    expect(BrowserFamilySchema.options).toEqual(['chrome', 'edge', 'firefox', 'other']);
+    expect(OsFamilySchema.options).toEqual(['macos', 'windows', 'linux', 'chromeos', 'other']);
+    for (const tag of ['en', 'pt', 'yue']) expect(LanguageHintSchema.safeParse(tag).success, tag).toBe(true);
+    for (const tag of ['pt-BR', 'en_US', 'EN', 'english', 'e', '']) expect(LanguageHintSchema.safeParse(tag).success, tag).toBe(false);
+  });
+
+  it('records an agent it does not know as unknown, and keeps the event', () => {
+    const parsed = AdEventSchema.safeParse({
+      eventId: '00000000-0000-4000-8000-000000000000', type: 'view_threshold_met', adId: 'ad-1',
+      slateId: 'slate-1', placement: 'status-bar', occurredAtClientMs: 1_700_000_000_000, agent: 'aider',
+    });
+    expect(parsed.success).toBe(true);
+    expect(parsed.success && parsed.data.agent).toBeUndefined();
+  });
+});
+
+describe('PLACEMENT_PLATFORM', () => {
+  /** The Serving page's Browser row governs every browser format through this map, so a browser
+   *  format filed under another client would escape the browser switches - and a non-browser format
+   *  under the browser would be stopped by them. The `browser-` prefix and the map must agree. */
+  it('files every browser-* format, and only those, under the browser', () => {
+    for (const placement of PLACEMENT_IDS) {
+      expect(PLACEMENT_PLATFORM[placement] === 'browser', placement).toBe(placement.startsWith('browser-'));
+    }
+  });
+
+  it('names a known client for every format', () => {
+    for (const placement of PLACEMENT_IDS) {
+      expect(PlatformIdSchema.safeParse(PLACEMENT_PLATFORM[placement]).success, placement).toBe(true);
+    }
   });
 });
 
@@ -67,6 +153,28 @@ describe('AdEventSchema platform + agent', () => {
 
   it('rejects an unknown platform rather than storing a free-text string', () => {
     expect(() => AdEventSchema.parse({ ...base, platform: 'whatever' })).toThrow();
+  });
+
+  it('accepts a browser event naming its chat assistant and the site it ran on', () => {
+    const parsed = AdEventSchema.parse({
+      ...base,
+      placement: 'browser-chat-line',
+      platform: 'browser',
+      agent: 'grok-chat',
+      site: 'grok.com',
+    });
+    expect(parsed.agent).toBe('grok-chat');
+    expect(parsed.site).toBe('grok.com');
+  });
+
+  /** `site` is a closed list of hostnames. Anything else - a URL, a path, a site this server does not
+   *  know yet - is recorded as unknown and the event is kept, exactly like an unknown agent. */
+  it('records a site it does not know as unknown, and never stores free text', () => {
+    for (const site of ['x.com', 'https://chatgpt.com/c/123', 42]) {
+      const parsed = AdEventSchema.safeParse({ ...base, platform: 'browser', site });
+      expect(parsed.success, String(site)).toBe(true);
+      expect(parsed.success && parsed.data.site, String(site)).toBeUndefined();
+    }
   });
 });
 
@@ -233,7 +341,7 @@ describe('DEFAULTS', () => {
   });
 
   it('has the correct clickMultiplier', () => {
-    expect(DEFAULTS.clickMultiplier).toBe(50);
+    expect(DEFAULTS.clickMultiplier).toBe(1);
   });
 
   it('enforces minPollSeconds to prevent bot rejection', () => {

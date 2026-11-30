@@ -10,3 +10,10 @@ coverage/
 .env
 .env.*
 !.env.example
+# The browser extension's build, test and generated-types output
+dist-e2e/
+.wxt/
+.output/
+test-results/
+playwright-report/
+*.zip

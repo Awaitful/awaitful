@@ -1,0 +1,87 @@
+/*
+  The pill, as on the website (packages/web/src/components/ui/Button.module.css): controls are pills,
+  containers are soft rectangles. Same press physics, same variants, fewer sizes - a popup has no
+  room for a large button that is not the one thing to do.
+*/
+.button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-2);
+  border: none;
+  border-radius: var(--radius-full);
+  font-family: var(--font-sans);
+  font-weight: var(--weight-medium);
+  line-height: var(--leading-ui);
+  cursor: pointer;
+  text-decoration: none;
+  white-space: nowrap;
+  user-select: none;
+  -webkit-tap-highlight-color: transparent;
+  transition:
+    background-color var(--duration-fast) var(--ease-out),
+    color var(--duration-fast) var(--ease-out),
+    border-color var(--duration-fast) var(--ease-out),
+    box-shadow var(--duration-fast) var(--ease-out),
+    transform var(--duration-fast) var(--ease-out);
+}
+
+.button:active:not(:disabled, [aria-disabled='true']) {
+  transform: scale(var(--press-scale));
+}
+
+/* aria-disabled looks the same and keeps focus, for a button that is busy rather than unavailable. */
+.button:disabled,
+.button[aria-disabled='true'] {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
+
+.button[data-size='sm'] { height: 2rem;    padding: 0 var(--space-3); font-size: var(--text-xs); }
+.button[data-size='md'] { height: 2.5rem;  padding: 0 var(--space-5); font-size: var(--text-sm); }
+.button[data-size='lg'] { height: 2.75rem; padding: 0 var(--space-6); font-size: var(--text-sm); }
+
+.button[data-block='true'] {
+  width: 100%;
+}
+
+/* Solid: the one thing to do on a screen. */
+.button[data-variant='solid'] {
+  background-color: var(--color-interactive);
+  color: var(--color-interactive-text);
+  box-shadow: var(--shadow-button);
+}
+.button[data-variant='solid']:active:not(:disabled, [aria-disabled='true']) {
+  background-color: var(--color-interactive-active);
+  box-shadow: none;
+}
+
+.button[data-variant='outline'] {
+  background-color: transparent;
+  border: 1px solid var(--color-border-strong);
+  color: var(--color-text);
+}
+.button[data-variant='outline']:active:not(:disabled, [aria-disabled='true']) {
+  background-color: var(--color-surface-active);
+}
+
+.button[data-variant='ghost'] {
+  background-color: transparent;
+  color: var(--color-text-secondary);
+}
+.button[data-variant='ghost']:active:not(:disabled, [aria-disabled='true']) {
+  background-color: var(--color-surface-active);
+}
+
+/* Hover only where a pointer can hover: a tap must not leave a button lit. */
+@media (hover: hover) and (pointer: fine) {
+  .button[data-variant='solid']:hover:not(:disabled, [aria-disabled='true']) { background-color: var(--color-interactive-hover); }
+  .button[data-variant='outline']:hover:not(:disabled, [aria-disabled='true']) {
+    background-color: var(--color-surface-hover);
+    border-color: var(--color-text-tertiary);
+  }
+  .button[data-variant='ghost']:hover:not(:disabled, [aria-disabled='true']) {
+    background-color: var(--color-surface-hover);
+    color: var(--color-text);
+  }
+}

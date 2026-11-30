@@ -1,0 +1,41 @@
+<!doctype html>
+<!-- Synthetic: a stand-in for ChatGPT's chat page as the layout probes found it (src/sites/README.md), for
+     the end-to-end tests: the chat box sits in a layer that floats over the conversation's bottom, and the
+     conversation leaves empty space around its turns. Never a real page or a real conversation. -->
+<html class="light"><head><meta charset="utf-8"><title>ChatGPT</title><style>
+html,body{margin:0;height:100%;font-family:ui-sans-serif,-apple-system,system-ui,"Segoe UI",Helvetica,sans-serif;font-size:16px;background:#fff;color:#0d0d0d}
+html.dark body{background:#212121;color:#ececec}
+#root{height:100%;display:flex}
+nav{width:260px;flex:none;background:#f9f9f9;border-right:1px solid #ececec}
+html.dark nav{background:#181818;border-color:#2a2a2a}
+main{flex:1;min-width:0;display:flex;flex-direction:column}
+[data-app-shell-active-page]{flex:1;min-height:0}
+[data-request-input-activity-root]{position:relative;height:100%}
+[data-app-action-timeline-scroll]{height:100%;overflow-y:auto;display:flex;flex-direction:column}
+.content{min-height:100%;flex:none;padding-bottom:180px;box-sizing:border-box;display:flex;flex-direction:column}
+.conversation{flex:1;display:flex;flex-direction:column}
+.scroll-row{position:absolute;left:0;right:0;bottom:96px;height:48px;display:flex;justify-content:center;align-items:center}
+.thread{max-width:768px;width:100%;margin:0 auto;padding:24px;box-sizing:border-box}
+.turn{margin:28px 0;line-height:1.65}
+.user{background:#f4f4f4;border-radius:18px;padding:10px 16px;margin-left:auto;max-width:70%;width:fit-content}
+html.dark .user{background:#303030}
+[data-thread-scroll-footer]{position:absolute;left:0;right:0;bottom:0;pointer-events:none}
+.footer-inner{max-width:768px;margin:0 auto;padding:0 24px;box-sizing:border-box}
+form[data-chatgpt-composer]{pointer-events:auto;height:56px;border:1px solid #e5e5e5;border-radius:28px;padding:0 10px 0 20px;background:#fff;box-shadow:0 4px 16px rgba(0,0,0,.06);box-sizing:border-box;display:flex;align-items:center;justify-content:space-between;color:#8f8f8f}
+html.dark form[data-chatgpt-composer]{background:#303030;border-color:#3d3d3d;color:#a5a5a5}
+form button{width:36px;height:36px;border-radius:18px;border:0;background:#0d0d0d;color:#fff;font-size:16px}
+html.dark form button{background:#fff;color:#0d0d0d}
+.disclaimer{pointer-events:auto;height:40px;line-height:40px;font-size:12px;color:#8f8f8f;text-align:center}
+</style></head><body><div id="root"><nav></nav><main>
+<div data-app-shell-active-page="true"><div data-request-input-activity-root="true">
+<div data-app-action-timeline-scroll role="region"><div class="content"><div class="conversation" data-thread-find-target="conversation"><div class="thread" data-thread-user-message-navigation-content="true">
+<div class="turn user" data-turn-key="turn-1">What is the fastest way to learn Rust if I already know TypeScript?</div>
+<div class="turn" data-turn-key="turn-2" data-talvt-turn-state="done">Start with the ownership chapter of the Rust book, then rewrite a small TypeScript tool you know well. Lean on the compiler: its errors teach the borrow checker faster than any tutorial. Keep a scratch crate for experiments, and reach for clippy early.</div>
+<div class="turn user" data-turn-key="turn-3">And for async code?</div>
+<div class="turn" data-turn-key="turn-4" id="answer">Tokio is the usual runtime. Learn futures first, then tasks, then channels.</div>
+</div></div><div class="scroll-row" data-markdown-copy="exclude"></div></div>
+<div data-thread-scroll-footer="true"><div data-pip-obstacle="thread-footer" class="footer-inner">
+<form data-chatgpt-composer data-composer-placement="thread"><span>Ask anything</span><button type="button" aria-label="Send">&#8593;</button></form>
+<div class="disclaimer">ChatGPT can make mistakes. Check important info.</div>
+</div></div>
+</div></div></div></main></div></body></html>

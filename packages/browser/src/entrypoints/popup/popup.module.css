@@ -1,0 +1,525 @@
+/*
+  The popup. A small, calm surface: type and spacing carry the hierarchy, the mark stays neutral, and
+  green appears once - on the one thing that matters in each state (the live dot, or the action).
+*/
+.popup {
+  width: 360px;
+  display: flex;
+  flex-direction: column;
+  background: var(--color-bg);
+}
+
+/* ── Header ──────────────────────────────────────────────────────────────── */
+.header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  height: 3.5rem;
+  padding: 0 var(--space-5);
+  border-bottom: 1px solid var(--color-border);
+}
+
+.brand {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+  font-size: var(--text-sm);
+  font-weight: var(--weight-semibold);
+  letter-spacing: -0.01em;
+}
+
+.status {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+  height: 1.75rem;
+  padding: 0 var(--space-3);
+  border-radius: var(--radius-full);
+  background: var(--color-surface-sunken);
+  color: var(--color-text-secondary);
+  font-size: var(--text-xs);
+  font-weight: var(--weight-medium);
+}
+
+.dot {
+  width: 0.375rem;
+  height: 0.375rem;
+  border-radius: var(--radius-full);
+  background: var(--color-text-tertiary);
+}
+
+.status[data-tone='live'] .dot { background: var(--color-accent); }
+.status[data-tone='warn'] .dot { background: var(--color-warning); }
+
+/* ── Views ───────────────────────────────────────────────────────────────────
+   Moving between views settles in from the side it came from. Opening the popup does not move at
+   all: it happens dozens of times a day, and motion there is a tax. */
+.view {
+  transition:
+    opacity var(--duration-base) var(--ease-out),
+    transform var(--duration-base) var(--ease-out);
+}
+
+@starting-style {
+  .view[data-direction='forward'] { opacity: 0; transform: translateX(8px); }
+  .view[data-direction='back'] { opacity: 0; transform: translateX(-8px); }
+}
+
+.body {
+  padding: var(--space-5);
+}
+
+/* ── States ──────────────────────────────────────────────────────────────── */
+.intro {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: var(--space-3);
+}
+
+.intro > button {
+  margin-top: var(--space-2);
+}
+
+.title {
+  font-size: var(--text-lg);
+  font-weight: var(--weight-semibold);
+  line-height: var(--leading-snug);
+  letter-spacing: -0.01em;
+}
+
+.lead {
+  font-size: var(--text-xs);
+  line-height: var(--leading-relaxed);
+  color: var(--color-text-secondary);
+  text-wrap: pretty;
+}
+
+.hint {
+  font-size: var(--text-xs);
+  line-height: var(--leading-normal);
+  color: var(--color-text-tertiary);
+  text-wrap: pretty;
+}
+
+.notice {
+  display: flex;
+  gap: var(--space-2);
+  width: 100%;
+  padding: var(--space-3);
+  border-radius: var(--radius-lg);
+  background: var(--color-surface-sunken);
+  color: var(--color-text-secondary);
+  font-size: var(--text-xs);
+  line-height: var(--leading-normal);
+}
+
+.noticeIcon {
+  flex: none;
+  margin-top: 1px;
+  color: var(--color-text-tertiary);
+}
+
+/* A setting of this browser's, as one row with its switch, as a site's is: help match ads. */
+.setting {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-3);
+  width: 100%;
+  padding: var(--space-3) var(--space-4);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-lg);
+}
+
+.settingText {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+}
+
+.settingName {
+  font-size: var(--text-xs);
+  font-weight: var(--weight-medium);
+  color: var(--color-text);
+}
+
+.settingStatus {
+  font-size: var(--text-xs);
+  color: var(--color-text-tertiary);
+  text-wrap: pretty;
+}
+
+/* A linked browser with no site on earns nothing: the notice box, with the one thing to do about it. */
+.prompt {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: var(--space-3);
+  width: 100%;
+  padding: var(--space-3);
+  border-radius: var(--radius-lg);
+  background: var(--color-surface-sunken);
+}
+
+.promptText {
+  display: flex;
+  gap: var(--space-2);
+  color: var(--color-text-secondary);
+  font-size: var(--text-xs);
+  line-height: var(--leading-normal);
+}
+
+.problemIcon {
+  display: inline-flex;
+  color: var(--color-text-tertiary);
+}
+
+/* ── Linked ──────────────────────────────────────────────────────────────── */
+.linked {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+}
+
+/* What the account earned, and beside it the switch for this browser's lines: two columns of three
+   rows (a label, the figure or the switch, a line of detail), so each sits level with its neighbour.
+   The figure's column is as wide as the figure, and the switch's takes the rest, where a longer state
+   wraps rather than pushing the figure over. */
+.summary {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  grid-template-rows: repeat(3, auto);
+  column-gap: var(--space-4);
+  row-gap: var(--space-1);
+}
+
+.column {
+  display: grid;
+  grid-row: span 3;
+  grid-template-rows: subgrid;
+  align-items: start;
+}
+
+.pause {
+  justify-items: end;
+  text-align: end;
+}
+
+/* Level with the figure, not with the top of its row. */
+.pauseSwitch {
+  display: flex;
+  align-self: center;
+}
+
+.pauseStatus {
+  text-wrap: balance;
+}
+
+.label {
+  font-size: var(--text-xs);
+  color: var(--color-text-secondary);
+}
+
+.amount {
+  font-size: var(--text-3xl);
+  font-weight: var(--weight-semibold);
+  line-height: var(--leading-tight);
+  letter-spacing: var(--tracking-tight);
+}
+
+.secondary {
+  font-size: var(--text-xs);
+  color: var(--color-text-tertiary);
+}
+
+.account {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-2);
+  min-height: 2rem;
+  font-size: var(--text-xs);
+  color: var(--color-text-secondary);
+}
+
+.account strong {
+  font-weight: var(--weight-medium);
+  color: var(--color-text);
+}
+
+.accountText {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+/* Unlink is a ghost button, whose padding does not show: pulled out by it, its word ends on the edge
+   the switch above ends on. (The confirm's outlined Unlink shows its edge, so it stays where it is.) */
+.account > button {
+  margin-inline-end: calc(var(--space-3) * -1);
+}
+
+.accountActions {
+  display: inline-flex;
+  flex: none;
+  gap: var(--space-1);
+}
+
+/* ── Loading ─────────────────────────────────────────────────────────────── */
+.skeleton {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+}
+
+.skeletonLine,
+.skeletonBlock {
+  display: block;
+  border-radius: var(--radius-md);
+  background: var(--color-surface-sunken);
+}
+
+.skeletonLine { height: 0.875rem; }
+.skeletonBlock { height: 2.25rem; width: 55%; }
+
+/* ── Menu and footer ─────────────────────────────────────────────────────── */
+.menu {
+  display: flex;
+  flex-direction: column;
+  border-top: 1px solid var(--color-border);
+  padding: var(--space-1) 0;
+}
+
+.menuRow {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  height: 2.75rem;
+  padding: 0 var(--space-5);
+  font-size: var(--text-xs);
+  font-weight: var(--weight-medium);
+  color: var(--color-text);
+  cursor: pointer;
+  transition: background-color var(--duration-instant) var(--ease-out);
+}
+
+.menuRow:active {
+  background: var(--color-surface-active);
+}
+
+.menuRow:focus-visible {
+  outline-offset: -2px;
+}
+
+.menuEnd {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+}
+
+.menuDetail {
+  color: var(--color-text-tertiary);
+  font-weight: var(--weight-normal);
+}
+
+.chevron {
+  color: var(--color-text-tertiary);
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .menuRow:hover { background: var(--color-surface-hover); }
+  .back:hover { background: var(--color-surface-hover); color: var(--color-text); }
+  .footerLink:hover, .proof:hover { color: var(--color-text); }
+}
+
+.footer {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  height: 2.75rem;
+  padding: 0 var(--space-5);
+  border-top: 1px solid var(--color-border);
+  font-size: var(--text-xs);
+}
+
+.footerLink,
+.proof {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-1);
+  color: var(--color-text-secondary);
+  text-decoration: none;
+  transition: color var(--duration-instant) var(--ease-out);
+}
+
+.version {
+  color: var(--color-text-tertiary);
+  font-size: var(--text-xs);
+  font-variant-numeric: tabular-nums;
+}
+
+/* ── AI chat sites ──────────────────────────────────────────────────────── */
+/* A value of several lines in a Diagnostics row: one site each, or a server and how it answered. */
+.lines {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+/* ── Sub-views ───────────────────────────────────────────────────────────── */
+.sub {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+  padding: var(--space-4) var(--space-5) var(--space-5);
+}
+
+.subHeader {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  margin-left: calc(var(--space-2) * -1);
+}
+
+.back {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 2rem;
+  height: 2rem;
+  border-radius: var(--radius-full);
+  color: var(--color-text-secondary);
+  cursor: pointer;
+  transition:
+    background-color var(--duration-instant) var(--ease-out),
+    transform var(--duration-fast) var(--ease-out);
+}
+
+.back:active {
+  transform: scale(var(--press-scale));
+}
+
+.subTitle {
+  font-size: var(--text-sm);
+  font-weight: var(--weight-semibold);
+}
+
+.facts {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+  list-style: none;
+}
+
+.fact {
+  display: flex;
+  gap: var(--space-3);
+}
+
+.factIcon {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex: none;
+  width: 2rem;
+  height: 2rem;
+  border-radius: var(--radius-md);
+  background: var(--color-surface-sunken);
+  color: var(--color-text-secondary);
+}
+
+.factTitle {
+  display: block;
+  font-size: var(--text-xs);
+  font-weight: var(--weight-semibold);
+  color: var(--color-text);
+}
+
+.factText {
+  display: block;
+  font-size: var(--text-xs);
+  line-height: var(--leading-normal);
+  color: var(--color-text-secondary);
+  text-wrap: pretty;
+}
+
+.proof {
+  /* Only the words are the link, not the empty width beside them. */
+  align-self: flex-start;
+  font-size: var(--text-xs);
+}
+
+.rows {
+  display: flex;
+  flex-direction: column;
+  border-radius: var(--radius-lg);
+  border: 1px solid var(--color-border);
+}
+
+.row {
+  display: grid;
+  grid-template-columns: 5.5rem 1fr;
+  gap: var(--space-3);
+  padding: var(--space-2) var(--space-4);
+  font-size: var(--text-xs);
+}
+
+.row + .row {
+  border-top: 1px solid var(--color-border);
+}
+
+.row dt {
+  color: var(--color-text-tertiary);
+}
+
+.row dd {
+  color: var(--color-text);
+  min-width: 0;
+  overflow-wrap: anywhere;
+  text-wrap: pretty;
+}
+
+/* The badge sits inline, so the reason runs on beside it rather than dropping below. */
+.badge {
+  display: inline-flex;
+  align-items: center;
+  height: 1.25rem;
+  margin-inline-end: var(--space-2);
+  padding: 0 var(--space-2);
+  border-radius: var(--radius-full);
+  background: var(--color-surface-sunken);
+  color: var(--color-text-secondary);
+  font-weight: var(--weight-medium);
+}
+
+/* On is the view's one signal, so it takes the accent. */
+.badge[data-tone='on'] {
+  background: var(--color-accent-subtle);
+  color: var(--color-accent);
+}
+
+/* A switch in a row of Diagnostics, set at the row's end. */
+.rowSwitch {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-3);
+}
+
+/* The copy button's label swaps in place: a short blur bridges the two states so they read as one
+   button changing its mind, not two labels trading places. */
+.swap {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+  transition:
+    opacity var(--duration-fast) var(--ease-out),
+    filter var(--duration-fast) var(--ease-out);
+}
+
+@starting-style {
+  .swap { opacity: 0; filter: blur(var(--enter-blur)); }
+}

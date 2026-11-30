@@ -2,15 +2,29 @@ export const DEFAULTS = {
   viewThresholdSeconds: 5,
   viewTickSeconds: 1,
   stuckSessionSeconds: 5,
-  clickMultiplier: 50,
+  // A click bills this many impressions' worth, ON TOP of the verified view it must pair with (one
+  // click per view, same ad, same device). The live value is the active rate card's, set from the
+  // admin Budget page; this is the shipped default and the number the public docs quote. It was 50,
+  // which made an unverified click worth fifty views and paid out for fabricated clicks.
+  clickMultiplier: 1,
   minPollSeconds: 3,
+  // The most events one POST /v1/events may carry. The server refuses a bigger batch outright, so a
+  // client sends a longer backlog over several flushes (client/eventQueue.ts, and the Mac app's
+  // EventQueue.swift).
+  maxEventsPerBatch: 100,
+  // How long a device-link code waits on the server for approval, and how long an approved link's
+  // token then waits to be collected. The browser extension asks until the code has expired, plus one
+  // last check, so a link approved at minute nine (after signing up and verifying an email, say) is
+  // still collected rather than left on the account with nothing holding it.
+  deviceLinkTtlSeconds: 600,
   // Per-ACCOUNT fraud caps on a developer's daily earnings, summed across all their devices (a
   // complement to the per-device rate-card caps). Beyond the daily cap, the developer stops earning
   // for the UTC day but the advertiser is still billed (as unlinked) - excess dropped, never a free
   // impression. Cross the ceiling and the account auto-freezes for review (still accrues nothing,
-  // cannot withdraw). Deliberate round numbers, tunable; a real number a developer can hit honestly
-  // sits well below the ceiling a fraud ring would race toward.
-  accountDailyCapUsd: 25,
+  // cannot withdraw). The live values are the ones an admin sets on the Budget page (PlatformConfig);
+  // these apply only where none is set. The cap fallback is deliberately low: while the platform funds
+  // its own inventory, an unset cap should cost little, not hand every account a generous allowance.
+  accountDailyCapUsd: 1,
   accountDailyCeilingUsd: 100,
   // The two-tier withdrawal minimum: a developer's FIRST payout unlocks at firstPayoutMinUsd (the cheap
   // early trust win), every one after at minPayoutUsd. Admin-tunable at runtime (PlatformConfig); this
@@ -46,6 +60,37 @@ export const RECIPE = {
 } as const;
 
 export type RecipeConfig = typeof RECIPE;
+
+/**
+ * Site recipes (BUILD_PLAN 25G): Awaitful's switch for each AI chat site the browser extension runs on,
+ * and its corrections to the selectors the extension has built in, as one small document served at
+ * GET /v1/site-recipes (siteRecipes.ts). The server and the extension both read these numbers.
+ */
+export const SITE_RECIPES = {
+  /** The document's shape. It stays 1: later fields are optional, and a change older browsers could not read safely gets a new route. */
+  schemaVersion: 1,
+  /** How long the server keeps its copy of what it serves before reading the database again; a save deletes it. */
+  serverCacheSeconds: 60,
+  /** How old a browser's copy may get, counted from its last ask, before it asks again at its next chance. */
+  refreshAfterSeconds: 300,
+  /**
+   * The longest from a save to a line already up in view coming down: the server's copy, the browser's,
+   * the half-minute check while a line is up, set again only once its killswitch poll settles, and one
+   * request for the settings (60 + 300 + (30 + 10) + 10 = 410), rounded up to whole minutes. The
+   * browser's tests hold its own timings to it.
+   */
+  reachesBrowsersWithinSeconds: 420,
+  /** The longest selector. */
+  selectorMax: 200,
+  /** The most selectors one list may hold. */
+  listMax: 8,
+  /** The most layouts one site may have. */
+  layoutsMax: 3,
+  /** The longest note an admin keeps with a save. */
+  noteMax: 200,
+} as const;
+
+export type SiteRecipesConfig = typeof SITE_RECIPES;
 
 // Derived device-reputation weighting for consensus votes. Reputation is COMPUTED from
 // signals already in the DB (account linkage, device tenure, distinct clean builds reported)
@@ -110,6 +155,18 @@ export const LINKS = {
    */
   npxInstall: 'npx awaitful',
   npmPackage: 'https://www.npmjs.com/package/awaitful',
+
+  /**
+   * The Mac app download. Ours rather than GitHub's, and resolved by our own server, for the same
+   * reason `/appcast.xml` is: the artifact's name carries its version (`Awaitful-0.1.0.dmg`), so any
+   * link straight to it is stale one release later - on a primary call to action.
+   *
+   * The two GitHub-side alternatives both fail. A tag URL (`releases/tag/macos-v0.1.0`) drifts for
+   * the same reason. `/releases/latest` resolves to whichever product shipped most recently, and the
+   * extension shares that repository's release list, so it would eventually point a Mac visitor at a
+   * .vsix. There is no "latest release matching a tag prefix" on GitHub.
+   */
+  macDownload: 'https://awaitful.com/download/mac',
 
   /** Live uptime, independently hosted (BetterStack) - a receipt nobody has to take our word for. */
   statusPage: 'https://status.awaitful.com',

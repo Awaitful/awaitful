@@ -1,15 +1,20 @@
 import { z } from 'zod';
-import { AD_CREATIVE } from './constants.js';
+import { AD_CREATIVE, DEFAULTS } from './constants.js';
+import type { PlacementId, PlatformId } from './types.js';
 
 export const PlacementIdSchema = z.enum([
   'status-bar',
   'thinking-line',
   'terminal',
-  'browser',
   'chat-banner',
   'menu-bar',
   'hud',
+  'browser-chat-line',
 ]);
+
+/** The same list at runtime, for anything that must enumerate every ad format - the per-minute
+ *  impression stats, say. Derived from the schema so the two cannot drift apart. */
+export const PLACEMENT_IDS = PlacementIdSchema.options;
 
 /** Which client is reporting (see PlatformId in types.ts for why this is its own axis). */
 export const PlatformIdSchema = z.enum(['vscode', 'macos', 'browser']);
@@ -20,15 +25,77 @@ export const PlatformIdSchema = z.enum(['vscode', 'macos', 'browser']);
 export const PLATFORM_IDS = PlatformIdSchema.options;
 
 /**
+ * Which client draws each ad format, declared once. Every format answers to its platform's switches:
+ * the release gate and the killswitch act on it, and the admin Serving page lists each platform's
+ * formats under it. That is what makes the Browser row there govern every `browser-*` format, now and
+ * later, without a list of its own.
+ *
+ * Governance only. It never fills in an event's own `platform`, which stays what the client said
+ * (golden rule 7: never infer one axis from another). A `Record` over every placement, so a new format
+ * cannot be added without naming the client that draws it.
+ */
+export const PLACEMENT_PLATFORM: Readonly<Record<PlacementId, PlatformId>> = {
+  'status-bar': 'vscode',
+  'thinking-line': 'vscode',
+  'chat-banner': 'vscode',
+  terminal: 'vscode',
+  'menu-bar': 'macos',
+  hud: 'macos',
+  'browser-chat-line': 'browser',
+};
+
+/**
  * Which agent was thinking. Declared here rather than beside the recipe schemas that also use it,
  * because `AdEventSchema` below references it and a module-level const cannot be read before it is
  * declared. Keep it above the first use.
+ *
+ * A new id here must be DEPLOYED before any client sends it. `/v1/events` keeps an event whose agent it
+ * does not know (see `AdEventSchema`), but `/v1/recipe` and the patch reports reject one outright.
+ *
+ * Chat assistants are named `<product>-chat` (see AgentId in types.ts for the convention).
  */
-export const AgentIdSchema = z.enum(['claude-code']);
+export const AgentIdSchema = z.enum([
+  'claude-code',
+  'codex',
+  'grok',
+  'copilot',
+  'cursor',
+  'chatgpt-chat',
+  'claude-chat',
+  'gemini-chat',
+  'grok-chat',
+]);
 
 /** The same list at runtime, for validating an id that arrived as a bare string (a hook's query
  *  parameter, say). Derived from the schema so the two cannot drift apart. */
 export const AGENT_IDS = AgentIdSchema.options;
+
+/** Which website an AI chat ran on (see SiteId in types.ts). A closed list, so the browser extension
+ *  can only ever name one of the sites it supports - never a URL or a path. */
+export const SiteIdSchema = z.enum(['chatgpt.com', 'claude.ai', 'gemini.google.com', 'grok.com']);
+
+/** The same list at runtime, derived from the schema so the two cannot drift apart. */
+export const SITE_IDS = SiteIdSchema.options;
+
+/** Which kind of browser (see BrowserFamily in types.ts). */
+export const BrowserFamilySchema = z.enum(['chrome', 'edge', 'firefox', 'other']);
+
+/** Which kind of operating system (see OsFamily in types.ts). */
+export const OsFamilySchema = z.enum(['macos', 'windows', 'linux', 'chromeos', 'other']);
+
+/** A language as its primary subtag alone, lower case: 'en', 'pt', 'yue'. Never a region, never a name. */
+export const LanguageHintSchema = z.string().regex(/^[a-z]{2,3}$/);
+
+/**
+ * Golden rule 1's coarse, opt-in hints (EventHints in types.ts). Lenient value by value: one this server
+ * does not know is dropped, never the event, so a client that adds a value first keeps every view. A
+ * key it does not know is dropped too (zod strips it), so nothing finer can ride in under this name.
+ */
+export const EventHintsSchema = z.object({
+  browser: BrowserFamilySchema.optional().catch(undefined),
+  os: OsFamilySchema.optional().catch(undefined),
+  language: LanguageHintSchema.optional().catch(undefined),
+});
 
 /** The subset of PlacementId a developer may set as their account-wide remote surface preference. */
 export const RemoteSurfaceIdSchema = z.enum(['status-bar', 'thinking-line', 'chat-banner']);
@@ -133,8 +200,8 @@ export const CreativeSchema = z.object({
 export const AdSlateResponseSchema = z.object({
   slateId: z.string().min(1),
   // NOT `.min(1)`. An empty rotation is a legitimate server answer meaning "nothing to show": it is
-  // what /v1/ad returns for a placement whose platform has not been released yet (lib/placements.ts
-  // GATED_PLACEMENTS). Requiring at least one creative made that response unparseable by any client
+  // what /v1/ad returns for a format whose platform has not been released yet (lib/platformGate.ts on
+  // the server). Requiring at least one creative made that response unparseable by any client
   // built on this schema - every poll would throw and the slate would never populate. The empty case
   // is already handled downstream: Rotation.next() returns undefined for an empty list.
   rotation: z.array(CreativeSchema),
@@ -160,12 +227,25 @@ export const AdEventSchema = z.object({
   // extension builds never send them, and a required field would reject the installed fleet's
   // events outright. See the AdEvent interface in types.ts.
   platform: PlatformIdSchema.optional(),
-  agent: AgentIdSchema.optional(),
+  // An agent this server does not know yet is recorded as UNKNOWN rather than rejected, so the event
+  // still counts: a client that ships support for a new agent before the server does keeps earning.
+  // An absent agent already means "we do not know" (golden rule 7), which is exactly what an
+  // unrecognised one is; nothing is guessed.
+  agent: AgentIdSchema.optional().catch(undefined),
+  // Which website an AI chat ran on: the browser extension's events only. Lenient like `agent`, for
+  // the same reason - a client that supports a new site before the server does must not lose the
+  // event over it.
+  site: SiteIdSchema.optional().catch(undefined),
+  // The opt-in hints, only from a person who switched them on: lenient like `site`, and a whole
+  // object this server cannot read is dropped rather than the event with it.
+  hints: EventHintsSchema.optional().catch(undefined),
 });
 
+// What a client sends. The server checks the batch itself whole and each event on its own, keeping the
+// events it accepts (routes/v1/events.ts), so one bad event never refuses the events beside it.
 export const EventBatchSchema = z.object({
   deviceId: z.string().min(1),
-  events: z.array(AdEventSchema).min(1).max(100),
+  events: z.array(AdEventSchema).min(1).max(DEFAULTS.maxEventsPerBatch),
 });
 
 export const EventBatchAckSchema = z.object({
@@ -199,9 +279,10 @@ export const GetAdQuerySchema = z.object({
   placement: PlacementIdSchema,
   hints: z.string().optional(),
   // Which client is asking, so a platform-scoped kill can be enforced server-side rather than
-  // trusted to the client that may be the thing being killed. Advisory only: for a linked device the
-  // server prefers the platform stamped on its device token, which the client cannot rewrite. This
-  // is the fallback for anonymous, pre-link requests. Optional permanently (published fleet).
+  // trusted to the client that may be the thing being killed. The server checks this platform's
+  // switch first, from Redis alone, before it looks the token up; for a linked device it then also
+  // checks the platform stamped on the token, which the client cannot rewrite, if that differs. So
+  // a client should always send its real platform. Optional permanently (published fleet).
   platform: PlatformIdSchema.optional(),
 });
 

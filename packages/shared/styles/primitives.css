@@ -1,0 +1,158 @@
+/*
+  Awaitful primitives — tier 1 of the token system.
+  ────────────────────────────────────────────────────────────────────────────
+  Raw OKLCH ramps. NOTHING in the app may reference these directly; components
+  consume the semantic layer (semantic.css) only. Changing the product's whole
+  look means editing this file and nothing else.
+
+  Direction: "graphite + signal green".
+    - Neutrals are a near-monochrome warm graphite. They carry a whisper of the
+      accent hue (chroma 0.003 - 0.010) so dark mode reads as a considered
+      material rather than dead gray, without ever looking green.
+    - ONE accent. It is a signal, not a surface: CTAs, focus rings, live
+      indicators, the ad slot. Never a wash, never a gradient.
+
+  Why OKLCH: lightness is perceptually uniform, so a step from -600 to -700 is
+  the same visual jump on every ramp, and contrast can be reasoned about as an
+  L delta rather than guessed.
+
+  Ramp convention: 0 = lightest, 1000 = darkest. Light mode reads down the ramp,
+  dark mode reads up it. Chroma is held near-constant within a ramp so a hue
+  never drifts as it darkens.
+*/
+
+:root {
+  /* ── Neutrals: warm graphite, hue 145 (the accent hue), chroma kept tiny ──
+     Chroma rises very slightly in the mid/dark steps: pure-gray dark UIs look
+     lifeless, while >0.014 here would start reading as a colour cast.
+
+     THE DARK STEPS SIT ON GRAPHITE, NOT ON BLACK. They used to bottom out at
+     oklch(9%) for the sidebar and 13% for the page, which resolve to #020302 and
+     #050805 — that is not a dark theme, that is the absence of one. Everything
+     read as a void with content floating on it, borders vanished (they measured
+     1.34:1 against the page), and the whole UI lost its material.
+
+     The dark ramp now starts at L=19% and the page sits at 23% (#1a1e19), which
+     is the register Notion/Slack/VS Code work in: unmistakably dark, but a
+     SURFACE — something the eye reads as a material with depth, so elevation
+     steps and hairlines actually register. OKLCH lightness is perceptual, so
+     these numbers look higher than they land: 23% is #1a1e19, not a mid-gray.
+
+     Every pair was re-measured, not eyeballed (see the note on the accent below
+     for why that matters). Lifting the floor costs contrast at the top, so the
+     text ramp below rose with it — and the move FIXED the tertiary-text failure
+     the old palette shipped with (tertiary on a card measured 4.47:1; AA needs
+     4.5, and it now clears it at 4.64:1). The DECORATIVE borders here stay
+     deliberately faint hairlines (~1.3:1 light / ~1.6:1 dark) — a card is read
+     by its fill and its elevation, not its edge — so the one boundary that must
+     meet WCAG 1.4.11's 3:1, a text field's outline, uses the dedicated
+     --color-border-input step in semantic.css instead. */
+  --neutral-0:    oklch(100%   0     0);      /* pure white: cards/surface (light) */
+  --neutral-15:   oklch(99.5%  0.002 145);    /* PAGE BG (light): one breath below white -
+                                                 rgb(253,254,253), so pure-white cards read
+                                                 brighter than the page. Sits one 8-bit step
+                                                 above neutral-25, keeping every rung distinct. */
+  --neutral-25:   oklch(99.2%  0.002 145);    /* raised surface (light) */
+  --neutral-50:   oklch(98%    0.003 145);    /* subtle fill (light) */
+  --neutral-100:  oklch(96%    0.004 145);    /* hover fill (light) */
+  --neutral-150:  oklch(93.5%  0.005 145);    /* active fill (light) */
+  --neutral-200:  oklch(90%    0.005 145);    /* border (light) */
+  --neutral-300:  oklch(83%    0.006 145);    /* strong border (light) */
+  --neutral-400:  oklch(72%    0.007 145);    /* disabled text (light) */
+  --neutral-500:  oklch(60%    0.008 145);    /* tertiary text (light) */
+  --neutral-600:  oklch(57%    0.010 145);    /* disabled text (dark) */
+  --neutral-700:  oklch(49%    0.011 145);
+  --neutral-750:  oklch(42%    0.012 145);    /* strong border (dark) */
+  --neutral-800:  oklch(36%    0.013 145);    /* border + active fill (dark) */
+  --neutral-850:  oklch(31%    0.013 145);    /* hover fill (dark) */
+  --neutral-875:  oklch(28%    0.013 145);    /* raised surface (dark) */
+  --neutral-900:  oklch(26%    0.013 145);    /* surface / cards (dark)  #202620 */
+  --neutral-950:  oklch(23%    0.012 145);    /* PAGE BG (dark)          #1a1e19 */
+  --neutral-1000: oklch(19%    0.012 145);    /* sidebar / sunken (dark) #111511 */
+
+  /* Text neutrals: warmer + lower chroma than surfaces so type reads as ink,
+     not as a tinted panel. The dark steps rose with the surfaces beneath them —
+     tertiary especially, which now has to hold 4.5:1 against a card at 26% and
+     not against a near-black void. */
+  --ink-900: oklch(16%   0.006 145);   /* primary text (light) */
+  --ink-700: oklch(42%   0.006 145);   /* secondary text (light) */
+  --ink-500: oklch(56%   0.006 145);   /* tertiary text (light) */
+  --paper-0:   oklch(97%   0.005 145); /* primary text (dark)   15.5:1 on page bg */
+  --paper-300: oklch(80%   0.008 145); /* secondary text (dark)  9.0:1 */
+  --paper-500: oklch(68%   0.009 145); /* tertiary text (dark)   5.9:1 bg / 5.4:1 card */
+
+  /* ── Accent: signal green, hue 145 ────────────────────────────────────────
+     The two load-bearing steps are 700 (light mode) and 400 (dark mode).
+
+     WHY 700 AND NOT 600: green is a treacherous hue for contrast. It carries a
+     lot of luminance for how dark it looks, so the obvious mid-green reads as
+     "dark enough" while measuring only 3.4:1 against white. That fails WCAG AA
+     for both white-on-button and green-link-on-white. Measured, not eyeballed:
+     700 at oklch(52%) gives 5.1:1 while holding full chroma, so the green is
+     still a signal, not a muddied olive.
+
+     Dark mode has the opposite problem and the opposite answer: it needs a
+     LIGHTER, more chromatic step (400) to lift off graphite, and dark text on it
+     measures 10.5:1. Same hue in both. One brand, two physics. */
+  --accent-50:   oklch(97%   0.030 145);
+  --accent-100:  oklch(94%   0.055 145);
+  --accent-200:  oklch(88%   0.100 145);
+  --accent-300:  oklch(86%   0.165 142);   /* CTA hover in dark (lifts) */
+  --accent-400:  oklch(80%   0.190 140);   /* CTA + links in DARK  (fill 10.5:1, link-on-bg 9.6:1) */
+  --accent-500:  oklch(70%   0.185 143);   /* CTA active in dark (recedes) */
+  --accent-600:  oklch(62%   0.175 145);   /* large graphics only: 3.4:1, not for text */
+  --accent-700:  oklch(52%   0.170 145);   /* CTA + links in LIGHT (5.1:1) */
+  --accent-800:  oklch(44%   0.150 145);   /* CTA hover in light (presses in) */
+  --accent-900:  oklch(35%   0.115 145);   /* CTA active in light */
+  --accent-950:  oklch(24%   0.075 145);
+
+  /* Accent tints for subtle fills (selected nav row, live-dot halo, ad slot).
+     Deliberately low chroma: a green wash is the fastest way to look cheap. */
+  --accent-tint-light: oklch(95%  0.045 145);
+  --accent-tint-dark:  oklch(24%  0.055 145);
+
+  /* ── Sentiment ────────────────────────────────────────────────────────────
+     Hues chosen to stay distinguishable from the green accent and from each
+     other for the most common colour-vision deficiencies (red/green): the
+     negative leans orange-red (25), the warning is a true amber (80). */
+  --negative-500: oklch(58%  0.200 25);
+  --negative-600: oklch(50%  0.195 25);   /* text/icon (light) */
+  --negative-400: oklch(70%  0.180 25);   /* text/icon (dark) */
+  --negative-tint-light: oklch(96%  0.030 25);
+  --negative-tint-dark:  oklch(24%  0.070 25);
+
+  /* Amber is the hardest hue to make readable on white: it holds so much
+     luminance that the colour most people picture as "warning" measures ~3.4:1
+     and fails AA. The light-mode step is therefore pushed down to 54% (5.1:1).
+     It reads closer to bronze in a swatch, but in situ, as small text next to
+     an icon, it still reads unmistakably as caution, and it is legible. The
+     500 step keeps the bright amber for FILLS, where contrast rules do not
+     apply the same way. */
+  --warning-500: oklch(76%  0.145 80);    /* fills, dots, bars */
+  --warning-600: oklch(54%  0.140 80);    /* text/icon (light) 5.1:1 */
+  --warning-400: oklch(84%  0.140 85);    /* text/icon (dark)  10.2:1 */
+  --warning-tint-light: oklch(96%  0.045 80);
+  --warning-tint-dark:  oklch(26%  0.070 80);
+
+  /* Positive reuses the accent family: in this product "good" and "earning"
+     are the same idea, and a second green would be noise. */
+  --positive-600: var(--accent-700);
+  --positive-400: var(--accent-400);
+  --positive-tint-light: var(--accent-tint-light);
+  --positive-tint-dark:  var(--accent-tint-dark);
+
+  /* ── Chart series ─────────────────────────────────────────────────────────
+     Accent first (the primary series is always the one that matters), then
+     hues spaced far enough apart to stay separable when rendered as thin bars. */
+  --series-1-light: var(--accent-700);
+  --series-2-light: oklch(58% 0.110 250);
+  --series-3-light: oklch(62% 0.130 45);
+  --series-4-light: oklch(55% 0.100 310);
+  --series-5-light: oklch(60% 0.090 195);
+
+  --series-1-dark: var(--accent-400);
+  --series-2-dark: oklch(72% 0.120 250);
+  --series-3-dark: oklch(76% 0.130 45);
+  --series-4-dark: oklch(70% 0.110 310);
+  --series-5-dark: oklch(74% 0.090 195);
+}

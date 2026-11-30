@@ -2,17 +2,18 @@
  * WHERE an ad renders. Drives the rate-card weight, i.e. pricing. User-facing copy calls this an
  * "ad format" — `placement` is internal jargon and must never appear in the UI (ARCHITECTURE.md).
  *
- * `menu-bar` / `hud` are the macOS desktop formats. They are gated (see GATED_PLACEMENTS on the
- * server) and serve nothing until the platform is switched on, so listing them here is safe.
+ * Which client draws each format is declared once, in `PLACEMENT_PLATFORM` (schemas.ts). The release
+ * gate and the killswitch act on that platform, so a format whose platform is not released yet serves
+ * nothing, and listing it here is safe. Browser formats are named `browser-*`.
  */
 export type PlacementId =
   | 'status-bar'
   | 'thinking-line'
   | 'terminal'
-  | 'browser'
   | 'chat-banner'
   | 'menu-bar'
-  | 'hud';
+  | 'hud'
+  | 'browser-chat-line';
 
 /**
  * WHICH CLIENT is reporting. Deliberately separate from `PlacementId` and `AgentId`: those three
@@ -27,6 +28,16 @@ export type PlacementId =
  * without this axis, which is why it exists.
  */
 export type PlatformId = 'vscode' | 'macos' | 'browser';
+
+/**
+ * WHICH WEBSITE an AI chat ran on, on the browser extension's events. The canonical hostname of a site
+ * the extension supports, from a closed list: never a URL, a path, or anything the user typed.
+ *
+ * Its own field rather than part of `AgentId`, because one assistant can live on more than one site:
+ * Grok on grok.com and, later, inside x.com would be one agent, `grok-chat`, on two sites. A site
+ * joins this list (and SiteIdSchema, and PRIVACY.md) before any adapter runs on it.
+ */
+export type SiteId = 'chatgpt.com' | 'claude.ai' | 'gemini.google.com' | 'grok.com';
 
 export type AdEventType =
   | 'impression_rendered'
@@ -103,6 +114,29 @@ export interface AdEvent {
    */
   platform?: PlatformId;
   agent?: AgentId;
+  /** Which website the AI chat ran on. Sent by the browser extension only, and optional for the
+   *  same reason as the two above. */
+  site?: SiteId;
+  /**
+   * Golden rule 1's coarse, opt-in hints: sent only by a client whose person switched "help match ads"
+   * on, which is off by default (the browser extension's popup), each from a closed set. Optional
+   * permanently, like every field after `visibleMs`.
+   */
+  hints?: EventHints;
+}
+
+/** Which kind of browser: as coarse as the store it came from. Edge apart, every Chromium browser is `chrome`. */
+export type BrowserFamily = 'chrome' | 'edge' | 'firefox' | 'other';
+
+/** Which kind of operating system. */
+export type OsFamily = 'macos' | 'windows' | 'linux' | 'chromeos' | 'other';
+
+/** The opt-in hints an event may carry: nothing finer than a family, and a language without its region. */
+export interface EventHints {
+  browser?: BrowserFamily;
+  os?: OsFamily;
+  /** The browser's language, its primary subtag only ('en', 'pt'), never a region. */
+  language?: string;
 }
 
 export interface EventBatch {
@@ -171,7 +205,8 @@ export interface PlacementContext {
   report(event: Pick<AdEvent, 'type' | 'adId' | 'slateId' | 'visibleMs'>): void;
 }
 
-export type SSEEventType = 'slate_refresh' | 'killswitch' | 'recipe_update' | 'impression_stats' | 'market_event' | 'settings_changed';
+/** `views_changed` is a payload-free doorbell: new verified views were just stored (live views counter). */
+export type SSEEventType = 'slate_refresh' | 'killswitch' | 'recipe_update' | 'impression_stats' | 'market_event' | 'settings_changed' | 'views_changed';
 
 export interface SSEEvent {
   type: SSEEventType;
@@ -183,10 +218,27 @@ export interface SSEEvent {
 }
 
 // ── Recipe delivery (patch mode) ────────────────────────────────────────────────
-// The agent whose editor Awaitful can patch. Agent-agnostic by design — the union grows
-// as we add targets (e.g. 'codex'); the recipe/consensus machinery never changes, only a
-// new per-agent target-detector + embedded shim is registered client-side.
-export type AgentId = 'claude-code';
+// Which AI was thinking - the agent axis of golden rule 7. Mirrors `AgentIdSchema`.
+//
+// Coding agents go by their product names. Chat assistants are named `<product>-chat`, which keeps
+// them clear of the coding agents (`grok` is SpaceXAI's Grok Build CLI; Grok's chat is `grok-chat`)
+// and says nothing about which client heard them or where: ChatGPT is `chatgpt-chat` whether the
+// browser extension or any later client hears it. Where it ran is `site`; who heard it is `platform`.
+//
+// Not every agent is a patch target: Codex, Grok Build, GitHub Copilot and Cursor's own agent are here
+// because the Mac app earns from them through their hooks, and the chat assistants because the browser
+// extension earns from them. None of them has recipes. The recipe/consensus machinery is keyed by agent
+// and simply has nothing stored for one it cannot patch.
+export type AgentId =
+  | 'claude-code'
+  | 'codex'
+  | 'grok'
+  | 'copilot'
+  | 'cursor'
+  | 'chatgpt-chat'
+  | 'claude-chat'
+  | 'gemini-chat'
+  | 'grok-chat';
 
 export type PatchStrategyId = 'append-shim' | 'csp-insert';
 
@@ -230,6 +282,49 @@ export interface PatchReportRequest {
 export interface RecipeUpdatePayload {
   agent: AgentId;
   buildId: string;
+}
+
+// ── Site recipes (browser extension) ──────────────────────────────────────────
+// The schemas, the reader and the rule are in siteRecipes.ts (`@awaitful/shared/site-recipes`).
+
+/** One way a site lays out its conversation and its chat box: room made for the line, or space the page leaves free. */
+export interface SiteLayout {
+  /** The chat box the line sits above: the first of these on screen. */
+  chatBox: string[];
+  /** Room made for the line: an empty strip at the start or end of `target`, the chat box's own container. */
+  room?: { target: string; at: 'start' | 'end' };
+  /** Space the page already leaves above the chat box, inside `within`, except inside any of `except`. */
+  free?: { within: string; except?: string[] };
+  /** Empty layers over the conversation that the line looks beneath. */
+  seeThrough?: string[];
+}
+
+/** A site's whole set of selectors, as the extension builds them in. */
+export interface SiteSelectors {
+  /** On the page only while an answer is being written. */
+  answering: string[];
+  /** Layouts to try, in order. */
+  layouts: SiteLayout[];
+  /** Present when the page is dark. */
+  dark: string[];
+  /** Present when the page follows the system's setting. */
+  followsSystem: string[];
+}
+
+/** Awaitful's corrections to one site: each field given replaces the built-in one whole. */
+export type SiteCorrections = Partial<SiteSelectors>;
+
+/** One site's entry in the document: switched off (`enabled: false`, never written as true), corrected, or both. */
+export interface SiteRecipeEntry extends SiteCorrections {
+  enabled?: false;
+}
+
+/** What GET /v1/site-recipes answers: the same for everyone. A site it leaves out is on, with its built-in selectors. */
+export interface SiteRecipeSet {
+  schemaVersion: 1;
+  /** The server's number for this version of the document. */
+  version: number;
+  sites: Partial<Record<SiteId, SiteRecipeEntry>>;
 }
 
 // ── Live stats ─────────────────────────────────────────────────────────────────
@@ -377,7 +472,7 @@ export interface CampaignCreative {
 }
 
 export interface CampaignByPlacement {
-  /** The surface the ad ran on (status-bar, thinking-line, terminal, browser, chat-banner). */
+  /** The ad format it ran on (a PlacementId, kept as a string so a format added later still reads). */
   placement: string;
   /** Verified billable views (view_threshold_met) for this campaign on this surface. */
   impressions: number;
@@ -526,8 +621,8 @@ export type UserRole = 'advertiser' | 'developer' | 'admin';
 /**
  * The three primary, mutually-exclusive VS Code surfaces a developer can set as their preferred
  * destination from the web dashboard. Terminal is excluded on purpose - its rate-card weight is
- * additive-only (it stacks on top of a webview surface, never a destination in its own right) - and
- * 'browser' is unimplemented.
+ * additive-only (it stacks on top of a webview surface, never a destination in its own right). Browser
+ * formats (`browser-*`) are drawn by the browser extension, not the editor, so they are never one either.
  */
 export type RemoteSurfaceId = 'status-bar' | 'thinking-line' | 'chat-banner';
 
@@ -632,6 +727,18 @@ export interface DeviceInfo {
   /** This device's own "Control from web" opt-in (reported up, never web-set): true = a web-set format
    *  applies here without a local confirm. Lets the dashboard show which editors will honor a push. */
   autoApply: boolean;
+  /** Which client this machine is: `vscode` | `macos` | `browser`.
+   *
+   *  OPTIONAL permanently, and not because the server might omit it - it always sends it now. A
+   *  dashboard build already in a browser tab when this shipped does not know the field, and a
+   *  required one would mean the contract and the deployed page disagreed for as long as that tab
+   *  stayed open. Every field added after a client ships is optional forever; see the wire-compat
+   *  rule in CLAUDE.md.
+   *
+   *  Tokens minted before the platform column exist and read as `vscode`, which is what they were -
+   *  nothing else could mint one at the time. `deviceTokenPlatform` in the server owns that reading
+   *  so it cannot drift from the two other places that apply it. */
+  platform?: PlatformId;
 }
 
 export interface AdminCampaignItem extends CampaignWithCreative {

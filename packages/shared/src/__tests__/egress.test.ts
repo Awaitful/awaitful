@@ -2,17 +2,18 @@ import { describe, expect, it } from 'vitest';
 import type { z } from 'zod';
 import {
   AdEventSchema,
+  AutoApplyReportSchema,
+  DeviceLinkPollQuerySchema,
+  DeviceLinkStartRequestSchema,
   EventBatchSchema,
+  EventHintsSchema,
   GetAdQuerySchema,
   GetRecipeQuerySchema,
   KillswitchQuerySchema,
   PatchReportRequestSchema,
-  DeviceLinkStartRequestSchema,
-  DeviceLinkPollQuerySchema,
+  RemoteSurfacePreferenceRequestSchema,
   SurfaceAppliedRequestSchema,
   TerminalAppliedRequestSchema,
-  AutoApplyReportSchema,
-  RemoteSurfacePreferenceRequestSchema,
 } from '../schemas.js';
 
 /**
@@ -37,9 +38,9 @@ import {
  *   POST /v1/auth/link/start  — DeviceLinkStartRequestSchema
  *   GET  /v1/auth/link/poll   — DeviceLinkPollQuerySchema
  * The remaining calls — GET /v1/me, /v1/earnings/summary — are parameterless: no body, no query,
- * just the Bearer token. That there is no body on ANY GET is pinned separately by the chokepoint
- * test at packages/extension/src/__tests__/http.egress.test.ts, so those two cannot smuggle content
- * either.
+ * just the Bearer token. The browser's GET /v1/site-recipes is parameterless too, and sends not even
+ * the token: no body, no query, no Authorization, no cookie. That there is no body on ANY GET is pinned separately by the chokepoint
+ * test beside this one, clientEgress.test.ts, so those two cannot smuggle content either.
  *
  * If you are changing this test, you are changing what leaves a developer's machine.
  * Update PRIVACY.md in the same change and keep the field list honest.
@@ -56,11 +57,11 @@ describe('egress whitelist — what leaves the machine', () => {
     //
     // `platform` is a closed enum of three constants ('vscode' | 'macos' | 'browser') naming which
     // of our own clients is running. It reveals nothing about the developer or their work that the
-    // server does not already hold: a linked device's platform is stamped on its device token at
-    // link time, and every ad event already carries the same field. It is here so a platform-scoped
-    // killswitch can be enforced server-side for an ANONYMOUS client too — one that has no token to
-    // read it from — and stopping a misbehaving client is precisely the case where its own
-    // cooperation cannot be assumed.
+    // server does not already hold: a linked device's platform is stamped on its device token when it
+    // links (the editor extension's from its first event batch), and every ad event already carries
+    // the same field. It is here so a platform-scoped killswitch can be enforced server-side from
+    // Redis alone, before any token lookup, and for an ANONYMOUS client too: stopping a misbehaving
+    // client is precisely the case where its own cooperation cannot be assumed.
     expect(keysOf(GetAdQuerySchema)).toEqual(['hints', 'placement', 'platform']);
   });
 
@@ -80,21 +81,32 @@ describe('egress whitelist — what leaves the machine', () => {
   });
 
   it('an ad event carries only render/visibility accounting — no content', () => {
-    // `platform` and `agent` are coarse closed enums ('vscode' | 'macos' | 'browser';
-    // 'claude-code'), added so earnings and caps can be broken down per client and per agent.
-    // Both are constrained by z.enum, so neither can carry a free-text value — the rejection is
-    // pinned in schemas.test.ts.
+    // `platform`, `agent` and `site` are coarse closed enums ('vscode' | 'macos' | 'browser';
+    // 'claude-code', 'chatgpt-chat', ...; 'chatgpt.com', 'claude.ai', ...), added so earnings and
+    // caps can be broken down per client, per AI and per website. `site` is the hostname of one of
+    // the AI chat sites the browser extension supports - never a URL, a path or anything typed.
+    // All three are constrained by z.enum, so none can carry a free-text value — that is pinned in
+    // schemas.test.ts.
     expect(keysOf(AdEventSchema)).toEqual([
       'adId',
       'agent',
       'eventId',
+      'hints',
       'occurredAtClientMs',
       'placement',
       'platform',
+      'site',
       'slateId',
       'type',
       'visibleMs',
     ]);
+  });
+
+  it("an event's hints are golden rule 1's coarse, opt-in hints and nothing more", () => {
+    // Sent only when the person switched "help match ads" on, off by default: a browser family, an
+    // OS family and a language's primary subtag, each closed (schemas.test.ts and the contract vectors
+    // pin the values). No version, no region, no user agent: a key not listed here is stripped.
+    expect(keysOf(EventHintsSchema)).toEqual(['browser', 'language', 'os']);
   });
 
   it('POST /v1/patch/report carries only build hashes + a patch outcome', () => {

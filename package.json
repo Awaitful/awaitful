@@ -2,7 +2,7 @@
   "name": "awaitful-client-mirror",
   "version": "0.0.0",
   "private": true,
-  "description": "Public, read-only mirror of the Awaitful client (VS Code extension, npx installer, and the API contract it speaks).",
+  "description": "Public, read-only mirror of the Awaitful clients (the VS Code extension, the browser extension and the npx installer) and the API contract they speak.",
   "scripts": {
     "build": "pnpm --filter @awaitful/shared build && pnpm --filter awaitful build",
     "typecheck": "pnpm -r typecheck",

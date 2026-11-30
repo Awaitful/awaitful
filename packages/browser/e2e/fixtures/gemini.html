@@ -1,0 +1,33 @@
+<!doctype html>
+<!-- Synthetic: a stand-in for Gemini's chat page as the layout probes found it (src/sites/README.md), for
+     the end-to-end tests: the input area has a container of its own, below the conversation. Never a real
+     page or a real conversation. -->
+<html><head><meta charset="utf-8"><title>Gemini</title><style>
+html,body{margin:0;height:100%}
+body{font-family:"Google Sans",ui-sans-serif,system-ui,sans-serif;font-size:16px}
+.theme-host{height:100%;background:#fff;color:#1f1f1f;display:flex}
+.theme-host.dark-theme{background:#131314;color:#e3e3e3}
+side-nav{display:block;width:72px;flex:none;background:#f0f4f9}
+.dark-theme side-nav{background:#1e1f20}
+chat-window{flex:1;min-width:0;display:flex;flex-direction:column}
+infinite-scroller{display:block;flex:1;min-height:0;overflow-y:auto}
+.conversation-container{max-width:760px;margin:0 auto 28px;padding:0 24px;line-height:1.7}
+.conversation-container:first-child{margin-top:32px}
+user-query{display:block;background:#e9eef6;border-radius:24px 4px 24px 24px;padding:12px 18px;width:fit-content;margin-left:auto;margin-bottom:20px}
+.dark-theme user-query{background:#333537}
+model-response{display:block}
+input-container{display:block;flex:none;padding:0 24px 12px}
+.input-area-container{display:flex;flex-direction:column}
+input-area-v2{display:flex;align-items:center;width:100%;max-width:760px;margin:0 auto;min-height:64px;border-radius:32px;background:#f0f4f9;box-sizing:border-box;padding:0 12px 0 24px;color:#575b5f;justify-content:space-between}
+.dark-theme input-area-v2{background:#1e1f20;color:#a8abae}
+.send-button{width:40px;height:40px;border-radius:20px;border:0;background:transparent;color:inherit;font-size:18px}
+hallucination-disclaimer{display:block;text-align:center;font-size:12px;color:#5e5e5e;padding:8px 0 10px}
+.dark-theme hallucination-disclaimer{color:#9aa0a6}
+</style></head><body><div class="theme-host light-theme"><side-nav></side-nav><chat-window>
+<infinite-scroller data-test-id="chat-history-container">
+<div class="conversation-container"><user-query>Plan a three day trip to Lisbon in spring.</user-query><model-response><div class="markdown">Day one: Alfama and the castle in the morning, then a tram ride to Belém. Day two: Sintra. Day three: LX Factory and the riverside.</div></model-response></div>
+<div class="conversation-container"><user-query>Add a food tip for each day.</user-query><model-response id="answer"><div class="markdown" aria-busy="false">Try pastéis de nata in Belém, a picnic in Sintra, and grilled sardines by the river.</div></model-response></div>
+</infinite-scroller>
+<input-container><div class="input-area-container"><input-area-v2><span>Ask Gemini</span><button class="send-button" type="button" aria-label="Send">&#10148;</button></input-area-v2></div>
+<hallucination-disclaimer>Gemini can make mistakes, so double-check it</hallucination-disclaimer></input-container>
+</chat-window></div></body></html>

@@ -1,0 +1,155 @@
+/*
+  Awaitful semantic tokens — tier 2, the ONLY colour API components may use.
+  ────────────────────────────────────────────────────────────────────────────
+  Every value is a light/dark PAIR expressed with light-dark(). The browser
+  picks a side from `color-scheme`, which means one declaration per token
+  instead of the same token written three times (root + media query + [data-theme]).
+
+  Theming still has three tiers, unchanged in behaviour:
+    1. :root sets `color-scheme: light dark`  -> follows the OS.
+    2. [data-theme='light'|'dark'] pins color-scheme -> the JS toggle wins.
+    3. On the website, the inline script in index.html sets [data-theme] before
+       paint, so there is no flash. That script and packages/web/src/lib/theme.tsx
+       are untouched by this file. The browser extension has no toggle: it
+       follows the OS through tier 1.
+
+  Rule for adding a token: name it for its JOB (--color-border-focus), never for
+  its value (--color-green-2). If you find yourself wanting a raw ramp step in a
+  component, the missing thing is a semantic token, not an exception.
+*/
+
+:root {
+  color-scheme: light dark;
+}
+
+[data-theme='light'] {
+  color-scheme: light;
+}
+
+[data-theme='dark'] {
+  color-scheme: dark;
+}
+
+:root {
+  /* ── Surfaces ─────────────────────────────────────────────────────────────
+     Light: white page, barely-there raised. Dark: graphite well, each step up
+     is a real L delta so elevation reads without needing a shadow. */
+  --color-bg:             light-dark(var(--neutral-15),  var(--neutral-950));
+  --color-surface:        light-dark(var(--neutral-0),   var(--neutral-900));
+  --color-surface-raised: light-dark(var(--neutral-25),  var(--neutral-875));
+  --color-surface-sunken: light-dark(var(--neutral-50),  var(--neutral-1000));
+  --color-surface-hover:  light-dark(var(--neutral-100), var(--neutral-850));
+  --color-surface-active: light-dark(var(--neutral-150), var(--neutral-800));
+  /* Scrim behind modals and the vaul sheet. */
+  --color-overlay:        light-dark(oklch(16% 0.006 145 / 0.32), oklch(9% 0.008 145 / 0.60));
+
+  /* ── Borders ─────────────────────────────────────────────────────────────
+     Hairlines, not boxes. Solid steps rather than alpha so they stay honest
+     when stacked on any surface. */
+  --color-border:        light-dark(var(--neutral-200), var(--neutral-800));
+  --color-border-strong: light-dark(var(--neutral-300), var(--neutral-750));
+  --color-border-focus:  light-dark(var(--accent-700),  var(--accent-400));
+  /* The resting boundary of a TEXT FIELD, and the one border that is not a hairline. An input's
+     fill matches the surface it sits on, so its outline is the only thing saying "type here" - and
+     --color-border at ~1.3:1 is below WCAG 1.4.11's 3:1 for a control boundary. This step is the
+     lightest ramp rung that clears 3:1 against both the field fill and the page in each mode
+     (measured 3.9:1 light / 3.5:1 dark). Containers keep --color-border; they are read by fill and
+     elevation, not by their edge. */
+  --color-border-input:  light-dark(var(--neutral-500),  var(--neutral-600));
+
+  /* ── Text ────────────────────────────────────────────────────────────────── */
+  --color-text:           light-dark(var(--ink-900), var(--paper-0));
+  --color-text-secondary: light-dark(var(--ink-700), var(--paper-300));
+  --color-text-tertiary:  light-dark(var(--ink-500), var(--paper-500));
+  --color-text-disabled:  light-dark(var(--neutral-400), var(--neutral-600));
+  --color-text-inverse:   light-dark(var(--neutral-0), var(--ink-900));
+  /* Text sitting ON the accent (inside a solid CTA). */
+  --color-text-on-accent: light-dark(var(--neutral-0), var(--neutral-1000));
+
+  /* ── Accent (the signal) ──────────────────────────────────────────────────
+     --color-accent is the brand mark itself. --color-interactive is what a
+     control uses. They differ per mode on purpose: on white, a mid-green CTA
+     holds contrast; on graphite, a brighter green is needed to lift. */
+  --color-accent:        light-dark(var(--accent-700), var(--accent-400));
+  --color-accent-subtle: light-dark(var(--accent-tint-light), var(--accent-tint-dark));
+  --color-accent-muted:  light-dark(var(--accent-100), var(--accent-950));
+
+  --color-interactive:        light-dark(var(--accent-700), var(--accent-400));
+  --color-interactive-hover:  light-dark(var(--accent-800), var(--accent-300));
+  --color-interactive-active: light-dark(var(--accent-900), var(--accent-500));
+  --color-interactive-text:   light-dark(var(--neutral-0), var(--neutral-1000));
+
+  --color-focus-ring: light-dark(oklch(52% 0.170 145 / 0.35), oklch(80% 0.190 140 / 0.40));
+
+  /* The homepage's glow: an OWNER-APPROVED EXCEPTION to "green is signal, not decoration"
+     (DESIGN.md, 2026-10-01). A light behind the homepage's Mac, so the laptop stands off the page
+     instead of dissolving into a dark one. Three neighbouring greens - cooler, true, warmer - laid
+     side by side, so the light seems to shift across it like a sheen. Faint in light, fuller in dark.
+     For routes/home only: it is not a precedent for a wash anywhere else. */
+  --color-glow-core: light-dark(oklch(82% 0.150 143 / 0.20), oklch(62% 0.190 145 / 0.46));
+  --color-glow-cool: light-dark(oklch(85% 0.100 180 / 0.16), oklch(58% 0.130 185 / 0.34));
+  --color-glow-warm: light-dark(oklch(92% 0.140 120 / 0.16), oklch(78% 0.170 122 / 0.22));
+  /* The ground the glow stands on: a deep green in dark, so the hero reads green rather than
+     graphite; a breath of mint in light. */
+  --color-glow-base: light-dark(oklch(96% 0.030 145 / 0.70), oklch(29% 0.070 152 / 0.65));
+
+  /* Stripe's brand blurple, ONLY for the "Powered by Stripe" trust cue - a third-party brand colour,
+     not part of the product palette. Theme-responsive so the wordmark stays legible on both grounds
+     (canonical blurple on light; lifted for contrast on graphite). */
+  --color-stripe: light-dark(#635bff, #8b85ff);
+
+  /* ── Sentiment ───────────────────────────────────────────────────────────── */
+  --color-error:          light-dark(var(--negative-600), var(--negative-400));
+  --color-error-subtle:   light-dark(var(--negative-tint-light), var(--negative-tint-dark));
+  /* The focus ring on a field that is already in error: --color-focus-ring's counterpart, so a
+     mistaken field does not flash the accent at you as if all were well. */
+  --color-error-ring:     light-dark(oklch(56% 0.220 25 / 0.20), oklch(70% 0.190 25 / 0.28));
+  /* The hairline around an error panel. Distinct from --color-error, which is loud enough for text. */
+  --color-error-border:   light-dark(oklch(40% 0.180 26 / 0.20), oklch(60% 0.170 26 / 0.30));
+  --color-warning:        light-dark(var(--warning-600), var(--warning-400));
+  --color-warning-subtle: light-dark(var(--warning-tint-light), var(--warning-tint-dark));
+  --color-success:        light-dark(var(--positive-600), var(--positive-400));
+  --color-success-subtle: light-dark(var(--positive-tint-light), var(--positive-tint-dark));
+
+  /* ── Sidebar ──────────────────────────────────────────────────────────────
+     The forest-green slab is gone. The sidebar is now the same material as the
+     page, one step quieter, so the eye goes to content instead of chrome. The
+     active row is a fill plus an accent rail, never a coloured panel. */
+  --color-sidebar-bg:          light-dark(var(--neutral-50), var(--neutral-1000));
+  --color-sidebar-text:        light-dark(var(--ink-700), var(--paper-300));
+  --color-sidebar-text-active: light-dark(var(--ink-900), var(--paper-0));
+  --color-sidebar-hover-bg:    light-dark(var(--neutral-100), var(--neutral-900));
+  --color-sidebar-active-bg:   light-dark(var(--neutral-150), var(--neutral-850));
+  --color-sidebar-border:      light-dark(var(--neutral-200), var(--neutral-800));
+  --color-sidebar-accent:      light-dark(var(--accent-700), var(--accent-400));
+
+  /* ── Charts (consumed via useChartTheme, which resolves these to strings:
+     recharts writes SVG attributes, where var() is not reliable) ───────────── */
+  --chart-1: light-dark(var(--series-1-light), var(--series-1-dark));
+  --chart-2: light-dark(var(--series-2-light), var(--series-2-dark));
+  --chart-3: light-dark(var(--series-3-light), var(--series-3-dark));
+  --chart-4: light-dark(var(--series-4-light), var(--series-4-dark));
+  --chart-5: light-dark(var(--series-5-light), var(--series-5-dark));
+  --chart-grid: light-dark(var(--neutral-150), var(--neutral-850));
+  --chart-axis: light-dark(var(--ink-500), var(--paper-500));
+
+  /* ── Shadows ──────────────────────────────────────────────────────────────
+     Dark mode leans on surface L-steps for elevation, so its shadows only need
+     to seat an element, not fake height. Kept deliberately restrained: a soft
+     drop shadow on everything is the fastest route to generic. */
+  --shadow-xs: 0 1px 2px light-dark(oklch(16% 0.006 145 / 0.05), oklch(0% 0 0 / 0.30));
+  --shadow-sm:
+    0 1px 2px light-dark(oklch(16% 0.006 145 / 0.06), oklch(0% 0 0 / 0.35)),
+    0 1px 3px light-dark(oklch(16% 0.006 145 / 0.05), oklch(0% 0 0 / 0.25));
+  --shadow-md:
+    0 2px 4px light-dark(oklch(16% 0.006 145 / 0.05), oklch(0% 0 0 / 0.35)),
+    0 4px 8px light-dark(oklch(16% 0.006 145 / 0.06), oklch(0% 0 0 / 0.30));
+  --shadow-lg:
+    0 4px 8px  light-dark(oklch(16% 0.006 145 / 0.06), oklch(0% 0 0 / 0.40)),
+    0 12px 24px light-dark(oklch(16% 0.006 145 / 0.08), oklch(0% 0 0 / 0.35));
+
+  /* The press-able pill's resting lift. Solid buttons only. */
+  --shadow-button:
+    0 1px 2px light-dark(oklch(16% 0.006 145 / 0.10), oklch(0% 0 0 / 0.40)),
+    inset 0 1px 0 light-dark(oklch(100% 0 0 / 0.12), oklch(100% 0 0 / 0.06));
+}

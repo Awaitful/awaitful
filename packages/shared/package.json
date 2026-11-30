@@ -8,7 +8,16 @@
       "import": "./dist/index.js",
       "types": "./dist/index.d.ts"
     },
-    "./wireframe": "./dist/wireframe.js"
+    "./wireframe": "./dist/wireframe.js",
+    "./site-recipes": {
+      "import": "./dist/siteRecipes.js",
+      "types": "./dist/siteRecipes.d.ts"
+    },
+    "./styles/*": "./styles/*",
+    "./client": {
+      "import": "./dist/client/index.js",
+      "types": "./dist/client/index.d.ts"
+    }
   },
   "main": "./dist/index.js",
   "types": "./dist/index.d.ts",

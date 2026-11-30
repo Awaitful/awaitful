@@ -1,0 +1,15 @@
+<!-- Hand-written, synthetic: Gemini's page with no answer being written. It also holds what must NOT
+     count: the list of chats while it loads, a document panel still loading (busy, but no reply), and
+     the Stop control of an answer being read aloud, which is not the Send button's place. -->
+<side-navigation-v2><div class="conversations-container" aria-busy="true"></div></side-navigation-v2>
+<model-response>
+  <message-content><div class="markdown" aria-busy="false">Answer</div></message-content>
+  <message-actions><gem-icon-button class="tts-button stop" aria-label="Stop">Stop</gem-icon-button></message-actions>
+</model-response>
+<immersive-panel><div class="markdown" aria-busy="true"></div></immersive-panel>
+<input-area-v2>
+  <div class="text-input-field">
+    <rich-textarea><div class="ql-editor" contenteditable="true" role="textbox"></div></rich-textarea>
+    <div data-test-id="send-button-container"><gem-icon-button class="send-button submit">Send</gem-icon-button></div>
+  </div>
+</input-area-v2>

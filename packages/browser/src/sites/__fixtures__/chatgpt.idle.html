@@ -1,0 +1,19 @@
+<!-- Hand-written, synthetic: the shape of ChatGPT's redesigned page with no answer being written. It
+     also holds what must NOT count: an earlier conversation the page keeps loaded but hidden, with its
+     stale Stop button and turn state, and a "Stop reading aloud" control. -->
+<div data-app-shell-active-page="false" hidden>
+  <div data-talvt-turn-state="in_progress"><div data-markdown-animated>Earlier answer</div></div>
+  <form data-chatgpt-composer><button aria-label="Stop">Stop</button></form>
+</div>
+<div data-app-shell-active-page="true">
+  <main>
+    <div data-talvt-turn-state="complete"><div>Answer</div></div>
+    <button aria-label="Stop reading aloud">Read aloud</button>
+  </main>
+  <div id="thread-bottom-container">
+    <form data-chatgpt-composer>
+      <div data-composer-markdown contenteditable="true" role="textbox"></div>
+      <button aria-label="Start voice mode">Voice</button>
+    </form>
+  </div>
+</div>

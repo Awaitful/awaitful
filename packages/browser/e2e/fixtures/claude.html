@@ -1,0 +1,31 @@
+<!doctype html>
+<!-- Synthetic: a stand-in for Claude's chat page as the layout probes found it (src/sites/README.md), for
+     the end-to-end tests: the composer wraps its card and has a background of its own. Never a real page
+     or a real conversation. -->
+<html data-mode="light" class="cds-root"><head><meta charset="utf-8"><title>Claude</title><style>
+html,body{margin:0;height:100%}
+body{font-family:ui-serif,Georgia,serif;background:#faf9f5;color:#1f1e1d;font-size:16px}
+html[data-mode="dark"] body{background:#262624;color:#f5f4ef}
+.app{height:100%;display:flex}
+aside{width:280px;flex:none;background:#f5f4ed;border-right:1px solid #e8e6dc}
+html[data-mode="dark"] aside{background:#1f1e1d;border-color:#3a3936}
+.column{flex:1;min-width:0;display:flex;flex-direction:column}
+[data-autoscroll-container="true"]{flex:1;min-height:0;overflow-y:auto}
+.transcript{max-width:720px;margin:0 auto;padding:32px 24px 8px}
+.msg{margin:22px 0;line-height:1.7}
+.mine{font-family:ui-sans-serif,system-ui,sans-serif;background:#f0eee6;border-radius:12px;padding:10px 14px;width:fit-content;max-width:75%}
+html[data-mode="dark"] .mine{background:#141413}
+.composer-wrap{flex:none;padding:0 24px 20px}
+[data-cds="ChatComposer"]{max-width:720px;margin:0 auto;display:flex;flex-direction:column;background:#faf9f5}
+html[data-mode="dark"] [data-cds="ChatComposer"]{background:#262624}
+.card{min-height:104px;border-radius:20px;background:#fff;border:1px solid #e6e3d8;box-shadow:0 4px 20px rgba(0,0,0,.035);box-sizing:border-box;padding:16px 18px;color:#8a8780;font-family:ui-sans-serif,system-ui,sans-serif}
+html[data-mode="dark"] .card{background:#30302e;border-color:#454540;color:#a3a29b}
+</style></head><body><div class="app"><aside></aside><div class="column">
+<div data-autoscroll-container="true"><div class="transcript" data-testid="transcript-list">
+<div class="msg mine">Help me write a short note to my landlord about the broken heater.</div>
+<div class="msg">Here is a draft you can adapt. Keep it brief and specific, mention when it stopped working, and ask for a repair date in writing.</div>
+<div class="msg mine">Make it a little warmer.</div>
+<div class="msg" id="answer">Of course. Here is a friendlier version that still asks for a clear date.</div>
+</div></div>
+<div class="composer-wrap"><div data-cds="ChatComposer"><div class="card">Reply to Claude...</div></div></div>
+</div></div></body></html>
