@@ -1,16 +1,14 @@
 Awaitful shows one sponsored line above the chat box while an AI chat answers, on the AI chat sites the person turns on (ChatGPT, Claude, Gemini, Grok), and pays them a share of what advertisers pay.
 
-Until its public launch, Awaitful shows sponsored lines only to its own test accounts, so please link with the test account given below. Any other account links too, but no line shows for it.
+Until launch, lines show only to Awaitful's test accounts, so please link with the test account in these notes. Other accounts link too, but see no line.
 
 To see it work:
 1. Install the extension. Its welcome page opens.
-2. Choose "Link this browser". awaitful.com opens. Sign in with the test account's email and password, then choose "Link this browser" on that page within 10 minutes. The welcome page then says "This browser is linked".
-3. Turn on Gemini, on the welcome page or under "AI chat sites" in the extension's popup. The browser asks for permission for that site.
-4. On gemini.google.com, signed in to Google or not, ask for something long, such as a 300-word story. While Gemini writes its answer in a tab in view, a line labelled "Ads via Awaitful" (or "House message · earns nothing" when there is no ad to show) shows just above the chat box, and it goes when the answer ends. Claude works the same way, signed in. On ChatGPT signed out, no line shows.
-5. The popup shows what the account earned today and in total. The test account earns nothing, so both stay at $0.0000. Its Diagnostics view says whether the line is up and, if it is not, why.
+2. Choose "Link this browser". On awaitful.com, sign in with the test account, then choose "Link this browser" there within 10 minutes. The welcome page then says "This browser is linked".
+3. Turn on Gemini, on the welcome page or under "AI chat sites" in the popup, and allow the site.
+4. On gemini.google.com, signed in to Google or not, ask for something long, such as a 300-word story. While Gemini writes its answer in a tab in view, a line labelled "Ads via Awaitful" (or "House message · earns nothing") shows just above the chat box, and goes when the answer ends. Claude works the same way, signed in. On ChatGPT signed out, no line shows.
+5. The popup shows today's and total earnings: $0.0000 for the test account. Its Diagnostics view says whether the line is up and, if not, why.
 
-What it does on the AI chat sites, what it sends and why each permission is needed:
-- https://awaitful.com/privacy (section "The browser extension"), with every request it makes listed at https://github.com/Awaitful/awaitful/blob/HEAD/PRIVACY.md
-- In the Firefox source archive: packages/browser/SOURCE_CODE_REVIEW.md, which also gives the build steps.
+What it does on each site, what it sends and why each permission is needed: https://awaitful.com/privacy ("The browser extension"), with every request listed at https://github.com/Awaitful/awaitful/blob/HEAD/PRIVACY.md. Firefox's source archive has the build steps in packages/browser/SOURCE_CODE_REVIEW.md.
 
-No remote code. The one settings file the extension fetches from Awaitful, https://awaitful.com/v1/site-recipes (the same for everyone, readable by anyone), says which AI chat sites Awaitful has paused and holds plain CSS selector strings, which are checked against a fixed rule before use and never evaluated.
+No remote code. The one settings file it fetches, https://awaitful.com/v1/site-recipes (the same for everyone), says which sites Awaitful has paused and holds plain CSS selector strings, checked against a fixed rule and never evaluated.

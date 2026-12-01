@@ -80,7 +80,9 @@ export const NOTIFICATION_CATEGORIES: Record<NotificationCategory, NotificationC
     category: 'security.device_linked',
     group: 'security',
     label: 'New device linked',
-    description: 'A new machine can now earn on your account.',
+    // Every account sees this row, so it names no client (the browser extension is unreleased) and
+    // claims no earning a linked device may not make yet.
+    description: 'When a device is linked to your account.',
     roles: 'all',
     channels: { in_app: 'on', email: 'locked' },
     emailStream: 'transactional',

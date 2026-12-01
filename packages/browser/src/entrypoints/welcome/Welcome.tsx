@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState, type ReactNode } from 'react';
+import { useEffect, useId, useRef, useState, type ReactNode, type RefObject } from 'react';
 import { browser } from 'wxt/browser';
 import { LINKS } from '@awaitful/shared';
 import {
@@ -15,6 +15,7 @@ import { Spinner } from '../../ui/Spinner';
 import { usePaused } from '../../ui/usePaused';
 import { useSites } from '../../ui/useSites';
 import { loadEmail } from '../../lib/account';
+import { returnFromApproval } from '../../lib/approvalTab';
 import { API_BASE_URL, siteUrl } from '../../lib/config';
 import { deviceToken, forgetPendingLink, forgetRefusedToken, linkRemoved, pendingLink, saveToken } from '../../lib/device';
 import { LINK_TIMEOUT_MS, LinkFlow, openingStep, type LinkStatus } from '../../lib/link';
@@ -37,10 +38,19 @@ export function Welcome() {
   /** Whether the page was opened to link at once (#link), read once before the hash is cleared. */
   const wantsLink = useRef<boolean | null>(null);
   const begun = useRef(false);
+  /** Whether this page collected the approval itself, rather than hearing of it from another page. */
+  const collected = useRef(false);
+  /** The linked step's heading, where focus goes when the link lands while this page waits. */
+  const linkedHeading = useRef<HTMLHeadingElement>(null);
 
   flow.current ??= new LinkFlow({
     onChange: setStatus,
-    saveToken,
+    // Approved: this page shows the AI chat sites next, so bring the person back to it.
+    saveToken: async token => {
+      collected.current = true;
+      await saveToken(token);
+      void returnFromApproval();
+    },
     openPage: url => void browser.tabs.create({ url }),
     remember: pending => pendingLink.setValue(pending),
     forget: code => forgetPendingLink(code),
@@ -86,7 +96,10 @@ export function Welcome() {
     const unwatch = deviceToken.watch(value => {
       setToken(value);
       if (value) {
-        flow.current?.stop();
+        // Approved while this page waited, but collected by another welcome page on the same link,
+        // perhaps in another window: this one may be the tab beside the approval page, so it tries too.
+        // Each only ever brings itself forward, and only from its own window's approval page.
+        if (flow.current?.stop() && !collected.current) void returnFromApproval();
         setRemoved(false);
         setStatus({ step: 'linked' });
       } else {
@@ -117,6 +130,19 @@ export function Welcome() {
     })();
   }, [token]);
 
+  // A link that lands while this page waits replaces the controls that had focus, and focus falls to
+  // the page: someone using a screen reader, brought back to this tab, would hear nothing of what
+  // changed. Put focus on the linked heading, only when it was lost and never on a first load, as the
+  // popup does.
+  const shownStep = useRef(status.step);
+  useEffect(() => {
+    const before = shownStep.current;
+    shownStep.current = status.step;
+    if (status.step !== 'linked' || (before !== 'waiting' && before !== 'starting')) return;
+    if (document.activeElement && document.activeElement !== document.body) return;
+    linkedHeading.current?.focus();
+  }, [status.step]);
+
   /** "Link this browser", from any resting state: carry on with a link already waiting, never a second one. */
   const linkNow = async () => {
     const pending = await pendingLink.getValue();
@@ -146,6 +172,7 @@ export function Welcome() {
               status={status}
               email={email}
               removed={removed}
+              linkedHeading={linkedHeading}
               linkNow={() => void linkNow()}
               startOver={() => void flow.current?.start()}
             />
@@ -176,12 +203,14 @@ function LinkStep({
   status,
   email,
   removed,
+  linkedHeading,
   linkNow,
   startOver,
 }: {
   status: LinkStatus;
   email: string | null;
   removed: boolean;
+  linkedHeading: RefObject<HTMLHeadingElement | null>;
   linkNow: () => void;
   startOver: () => void;
 }) {
@@ -230,7 +259,9 @@ function LinkStep({
           <span className={styles.doneIcon}>
             <Icon icon={CheckmarkCircle02Icon} size="xl" />
           </span>
-          <h2 className={styles.stepTitle}>This browser is linked</h2>
+          <h2 className={styles.stepTitle} ref={linkedHeading} tabIndex={-1}>
+            This browser is linked
+          </h2>
           <p className={styles.stepBody}>
             {email ? (
               <>
@@ -241,9 +272,6 @@ function LinkStep({
             answers.
           </p>
           <ChooseSites />
-          <Button variant="outline" onClick={() => void browser.tabs.create({ url: siteUrl('/earnings') })}>
-            Open your dashboard
-          </Button>
         </div>
       );
     case 'expired':
@@ -302,16 +330,34 @@ function NotConfigured() {
 
 /**
  * The last step of setting up: the sites the line may show on, each asked for on its own. Without one
- * on, a linked browser earns nothing, which nothing else on this page would say.
+ * on, a linked browser earns nothing, which nothing else on this page would say. So the way on to the
+ * dashboard opens only once a site is on (the owner's decision, 2026-11-30): leaving for the dashboard
+ * first is how this step got skipped. The hint waits for the sites, so it never says one thing and then
+ * another while they load.
  */
 function ChooseSites() {
   const { sites, turnOn, turnOff } = useSites();
   const [paused] = usePaused();
+  const hint = useId();
   const on = (sites ?? []).filter(status => status.on).map(status => status.adapter.name);
+  const ready = on.length > 0;
   return (
-    <div className={styles.sites}>
-      <SiteSwitches sites={sites} canTurnOn turnOn={turnOn} turnOff={turnOff} />
-      <p className={styles.sitesHint}>{setUpHint(on, paused === true)}</p>
-    </div>
+    <>
+      <div className={styles.sites}>
+        <SiteSwitches sites={sites} canTurnOn turnOn={turnOn} turnOff={turnOff} />
+        {/* Its room is kept while the sites load, hidden, so the button below never jumps. */}
+        <p id={hint} className={styles.sitesHint} data-pending={sites === null} aria-hidden={sites === null || undefined}>
+          {setUpHint(on, paused === true)}
+        </p>
+      </div>
+      <Button
+        variant="outline"
+        disabled={!ready}
+        aria-describedby={ready ? undefined : hint}
+        onClick={() => void browser.tabs.create({ url: siteUrl('/earnings') })}
+      >
+        Open your dashboard
+      </Button>
+    </>
   );
 }

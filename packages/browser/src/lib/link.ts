@@ -130,7 +130,7 @@ export class LinkFlow {
 
   /**
    * Carry on with a link that was already waiting when this page opened. Inside its deadline, wait on
-   * it again, asking at once in case it was approved meanwhile. Past it, ask once more, quietly: an
+   * it again, asking at once in case it was approved meanwhile, before opening its page again. Past it, ask once more, quietly: an
    * approval that landed just before the code ran out is still collected. Otherwise the link is over,
    * so forget it and go on as though it had never been there. This page never says "expired" about a
    * wait it did not see.
@@ -141,8 +141,13 @@ export class LinkFlow {
     this.current = attempt;
     if (Date.now() < attempt.deadline) {
       this.hooks.onChange({ step: 'waiting', linkUrl: attempt.linkUrl });
+      // Asked before the approval page opens again: an approval that already landed is collected
+      // without opening a page whose code the server has spent.
+      const token = await this.poll(attempt);
+      if (this.current !== attempt) return;
+      if (token) return this.collect(attempt, token);
       if (options.reopen) this.hooks.openPage(attempt.linkUrl);
-      void this.ask(attempt);
+      this.schedule(attempt);
       return;
     }
     if (options.whenGone === 'start') this.hooks.onChange({ step: 'starting' });
@@ -164,11 +169,12 @@ export class LinkFlow {
     void this.ask(this.current);
   }
 
-  /** Stop asking and forget the waiting link: this browser was linked some other way. */
-  stop(): void {
+  /** Stop asking and forget the waiting link: this browser was linked some other way. Whether one was waiting. */
+  stop(): boolean {
     const attempt = this.current;
     this.halt();
     if (attempt) void this.hooks.forget(attempt.code).catch(() => {});
+    return attempt !== null;
   }
 
   private halt(): void {

@@ -5,6 +5,7 @@ import {
   AdEventSchema,
   BrowserFamilySchema,
   AdSlateResponseSchema,
+  DEVICE_NOUN,
   EventBatchSchema,
   GetAdQuerySchema,
   KillswitchResponseSchema,
@@ -116,6 +117,15 @@ describe('PLACEMENT_PLATFORM', () => {
     for (const placement of PLACEMENT_IDS) {
       expect(PlatformIdSchema.safeParse(PLACEMENT_PLATFORM[placement]).success, placement).toBe(true);
     }
+  });
+});
+
+describe('DEVICE_NOUN', () => {
+  /** The word the link page asks you to link is the word the device lists and the link notification
+   *  use afterwards, so a browser is never "this machine". Every platform needs one. */
+  it('names every client, a browser as a browser', () => {
+    expect(DEVICE_NOUN).toEqual({ vscode: 'machine', macos: 'machine', browser: 'browser' });
+    expect(Object.keys(DEVICE_NOUN).sort()).toEqual([...PLATFORM_IDS].sort());
   });
 });
 

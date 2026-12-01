@@ -12,11 +12,13 @@ import { SITE_PATTERNS } from './src/sites';
 export const NAME = 'Awaitful - Earn while your AI thinks';
 
 /**
- * What this version does, as the stores and every browser's extensions page show it: the line, where
- * it shows, and that it shows only on the sites a person turns on.
+ * What this version does, as the stores and every browser's extensions page show it: that the person
+ * earns from it, the line, where it shows, and that it shows only on the sites a person turns on. Chrome
+ * takes 132 characters at most, too few for "a share of what advertisers pay" beside the rest: the
+ * store description's first paragraph says that.
  */
 export const DESCRIPTION =
-  'One sponsored line above the chat box while ChatGPT, Claude, Gemini™ or Grok answers, on the sites you turn on. You earn a share.';
+  'Earn from one sponsored line above the chat box while ChatGPT, Claude, Gemini™ or Grok answers, on the sites you turn on.';
 
 /**
  * `storage` holds the device token, a link waiting for approval and events waiting to be sent.

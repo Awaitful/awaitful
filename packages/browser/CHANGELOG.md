@@ -16,6 +16,14 @@ Firefox Add-ons as the version's release notes and to Microsoft Edge's testers w
 
 No em dashes. Use a comma, a full stop, or " - ".
 
+## 0.2.1
+
+- Once you approve the link on awaitful.com, the welcome page comes back to the front if you are still
+  on the approval page, ready for you to turn on the AI chat sites you use.
+- On the welcome page, Open your dashboard becomes available once at least one AI chat site is on.
+- Link this browser, in the popup, finishes a link you already approved, rather than opening its
+  approval page again.
+
 ## 0.2.0
 
 The first version in the Chrome Web Store, Firefox Add-ons and Microsoft Edge Add-ons.

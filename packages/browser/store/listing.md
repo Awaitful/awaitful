@@ -18,12 +18,18 @@ Public copy states what the extension does, never how it tells that an AI is ans
 
 | | Chrome Web Store | Firefox Add-ons | Microsoft Edge Add-ons |
 | --- | --- | --- | --- |
-| Item | `placmpcidbkignfhajbhcmppklbjcjfl` | `browser@awaitful.com` | product `f3f7fe41-4183-48e7-84cb-40a8aa3e94d4` |
-| Owner | publisher `6df684e4-4c76-4698-8125-e5b2696c30e0` | the Awaitful developer account | Awaitful LLC (Partner Center) |
+| Item | `lmeahlaebcchgiphmjfapeiliicdidbj` | `browser@awaitful.com` | product `f3f7fe41-4183-48e7-84cb-40a8aa3e94d4` |
+| Extension ID | the item ID | `browser@awaitful.com` | `mppdmbmllmbcdnijcdbgdkolkmdighnn` (store ID `0RDCKCFSKZFW`) |
+| Store page | https://chromewebstore.google.com/detail/lmeahlaebcchgiphmjfapeiliicdidbj | https://addons.mozilla.org/firefox/addon/awaitful/ once listed (25K), with the Add-on URL set first | https://microsoftedge.microsoft.com/addons/detail/mppdmbmllmbcdnijcdbgdkolkmdighnn |
+| Owner | publisher `90625a2f-729e-4d17-ab1d-e51aa122ccfd`, display name Awaitful | the Awaitful developer account | Awaitful LLC (Partner Center) |
 | Until launch (25K) | Unlisted, all regions, Free | Unlisted ("On your own") | Hidden |
 | Category | Tools | Other (chosen with the first listed version) | Productivity |
 | Language | English | | |
 | Package | `awaitful-browser-<version>-chrome.zip` | `-firefox.zip`, with `-sources.zip` | the Chrome package |
+
+Both store pages open for anyone with the link while the items are Unlisted and Hidden, and they
+become the website's install links at launch (25K), with Firefox's once its listing exists. Edge signs
+the same package with its own key, so its extension ID differs from Chrome's.
 
 Not Developer Tools in Chrome or Edge: Google keeps that category for web developers' tools (debugging,
 performance, DevTools), Edge's holds the same kind, and a category that does not fit is inaccurate
@@ -33,17 +39,28 @@ product was created under Developer tools: change it under Properties before its
 ## Name and short description (from the manifest)
 
 - **Name:** Awaitful - Earn while your AI thinks
-- **Short description:** One sponsored line above the chat box while ChatGPT, Claude, Gemini™ or Grok
-  answers, on the sites you turn on. You earn a share. (Google asks for the ™ where a listing names one
-  of its products.)
+- **Short description:** Earn from one sponsored line above the chat box while ChatGPT, Claude, Gemini™
+  or Grok answers, on the sites you turn on. (Chrome's limit is 132 characters; this is 121. Firefox's
+  Summary is typed in by hand: paste it there too.)
+
+Only Gemini carries ™, on its first mention, with Google's attribution at the end of the description:
+the Chrome Web Store's Branding Guidelines ask a listing that names a Google product to mark it so, and
+the attribution is their template. No other owner asks for a symbol, and Anthropic's trademark
+guidelines forbid one ("Do not use a trademark symbol with the trademarks"), so ChatGPT, Claude and Grok
+stay plain. Never write ®, which claims a registration. No law asks a third party for either symbol: the
+sentence that matters is the last one, that Awaitful is not affiliated, now that ChatGPT shows OpenAI's
+own sponsored ads (all checked 2026-11-30).
 
 ## Description
 
-The same text in every store. Edge asks for 250 to 10,000 characters; this is about 2,100. Chrome's
+The same text in every store. Edge asks for 250 to 10,000 characters; this is about 2,000. Chrome's
 keyword-spam rule gives a word repeated more than five times as its example, and "AI" and "browser" are
-used five times each: say "chat site", "assistant" or "extension" in anything added. The payout
-countries follow `LIMITS.payoutCountries` in `packages/web/src/lib/brand.ts`: when they change, change
-them here and paste the description into each store again.
+used five times each: say "chat site", "assistant" or "extension" in anything added. It names no payout
+countries (the owner's decision, 2026-12-01): payouts are reaching more countries, and a store listing,
+pasted once and reviewed on every edit, would keep saying where they went for months after it stopped
+being true. awaitful.com says where, from `LIMITS.payoutCountries`. Firefox Add-ons reads it as
+Markdown, which starts a list only after a blank line and drops a heading with its text, so each
+heading is a plain line with a blank line under it; Chrome and Edge show it as typed.
 
 ```
 Earn while your AI answers.
@@ -51,20 +68,24 @@ Earn while your AI answers.
 While ChatGPT, Claude, Gemini™ or Grok writes its answer, Awaitful shows one sponsored line just above the chat box, and you earn a share of what advertisers pay for it. The line is labelled as an ad, and it goes away when the answer is done.
 
 How it works
+
 - Create a free Awaitful account and link this browser from the welcome page.
 - Turn on the AI chat sites you use. Awaitful runs only on those sites, and your browser asks you before each one.
 - Ask your AI something, signed in to that site. While it answers in a tab you can see, one line shows above the chat box. It never covers the page: where there is no room for it, no line shows.
-- The popup shows what you earned today and in total. Request a payout from your dashboard on awaitful.com. Payouts currently reach bank accounts in the United States, India and Brazil; you can earn anywhere.
+- The popup shows what you earned today and in total. Request a payout from your dashboard on awaitful.com.
 
 What it sends
+
 - For each one it shows: which ad it was, which of the four chat sites it showed on, how long it was in view and whether you clicked it, tied to your account. That is how views are counted and you are paid.
 
 What it never does
+
 - It never reads what you type, what the AI writes, or anything else on the page. On each site you turn on, it checks only whether the AI is answering.
 - It never sends the address of a conversation, or any other site you visit.
 - It runs no code from anywhere else, and carries no analytics or trackers.
 
 You stay in control
+
 - Pause sponsored lines in this browser with one switch in the popup.
 - Turn any site off, or unlink this browser, at any time.
 - Help match ads, which adds the kind of browser and computer you use and your language to each view, is off unless you turn it on.
@@ -159,6 +180,32 @@ The item's Test instructions tab (left menu, under Access) has three fields, and
 Lines show only to test accounts until launch, so link with this one. 1. On the welcome page choose "Link this browser", sign in on awaitful.com with the email and password above, then choose "Link this browser" there. 2. Turn on Gemini and allow it. 3. On gemini.google.com, signed in to Google or not, ask for a 300-word story. While Gemini answers, a line labelled "Ads via Awaitful" or "House message" shows above the chat box. If not, the popup's Diagnostics says why. Test accounts earn $0.
 ```
 
+## Firefox Add-ons (Edit Product Page)
+
+The Developer Hub's Edit Product Page, field by field. Nothing on it is public while every version is
+unlisted, and the first listed version reuses it, so it can be filled in before launch. Each box has its
+own Save Changes.
+
+- **Name:** from the manifest (`NAME`), 50 characters at most.
+- **Add-on URL:** `awaitful`, which makes the page https://addons.mozilla.org/firefox/addon/awaitful/
+  once a listed version is approved. An add-on first uploaded unlisted gets a random one, and AMO keeps
+  no redirect from an old one, so set it before launch. Letters, numbers, `-`, `_` and `~`, 30 at most.
+- **Summary:** the short description above. 250 characters at most, plain text, no `http` links.
+- **Description:** the Description above, as it is.
+- **Tags:** `chat` only. The list is fixed, and Mozilla asks for relevant tags only.
+- **Contributions URL:** empty. It adds a donations button.
+- **Default locale:** English (US).
+- **Homepage:** https://awaitful.com
+- **Whiteboard:** empty. It is a standing note to Mozilla's reviewers, never public. The release sends
+  the reviewers' notes with every version, and a second copy here would drift.
+
+Once a listed version exists, the page adds categories (Other, which cannot be combined with another),
+support email and website (Links), the icon and the screenshots (Images; AMO re-encodes them and drops
+their colour profiles, so they must be sRGB), and the version needs a license. The privacy policy box,
+under Manage Authors & License, can hold a link to https://awaitful.com/privacy: Mozilla has not asked
+for the full text on AMO since 2025. A listed version goes public as soon as Mozilla's automated checks
+pass, usually within a day, and AMO cannot schedule it.
+
 ## Images
 
 | Image | Size | Store | Where |
@@ -167,18 +214,24 @@ Lines show only to test accounts until launch, so link with this one. 1. On the 
 | Logo | 300 x 300 | Edge | `store/logo-300.png` (`pnpm --filter @awaitful/browser icons`) |
 | Screenshots | exactly 1280 x 800, at least 1 for Chrome, up to 5 (6 for Edge) | Chrome, Edge; Firefox at launch | `store/screenshots/` |
 
-Screenshots show the real thing: the line above the chat box while an AI answers, on a real site, and
-the popup. No other site's logo in view where it can be cropped out. Chrome takes JPEG or PNG without
+Screenshots show the real thing: the line above the chat box while an AI answers, on a real site, the
+welcome page, and the popup. No other site's logo in view where it can be cropped out. Chrome takes JPEG or PNG without
 transparency, full bleed: square corners, and no window shadow or padding.
 
 The screenshots, in upload order: `store/screenshots/1-gemini-line.png` (the line while Gemini answers,
-signed out) and `2-popup.png` (the popup, with the test account's address covered). Both come from the
-0.2.0 rehearsal (2026-11-29). How they were made, for the next ones:
+signed out), `2-ai-sites.png` (the welcome page once the browser is linked, with Gemini turned on) and
+`3-popup.png` (the popup). The second and third cover the test account's address. The first and third
+come from the 0.2.0 rehearsal (2026-11-29), the second from 2026-11-30. Chrome and Edge hold the first
+and third so far: add the second with the next listing change, not on its own, since Chrome reviews
+every listing edit and Edge certifies each one again (up to 7 business days), while the published
+listing stays as it was. How they were made, for the next ones:
 
 - Capture the page only, not the browser's toolbar (Edge does not allow other browsers in view). Paint
   over the window frame and desktop at the edges with the page's own background; never touch the UI.
 - Cover an address with an opaque box in the text's colour, so it reads as hidden text and not as a
   loading state. A blur can be read back by guessing names and blurring each the same way.
+- A capture at twice the size (2560 x 1600 from a 1280 x 800 window) is halved in one resample, after
+  the painting and covering, which happen at the capture's own size.
 - Save as sRGB PNG, leaving the capture's metadata behind. A Mac capture carries the display's colour
   profile, named after the monitor, and a store that ignores it would show the colours shifted.
 

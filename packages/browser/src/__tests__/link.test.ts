@@ -238,11 +238,13 @@ describe('waiting for approval', () => {
     expect(fetchMock).not.toHaveBeenCalled();
   });
 
-  it('stop ends the asking and forgets the waiting link', async () => {
+  it('stop ends the asking and forgets the waiting link, and says whether one was waiting', async () => {
     const { polls } = server();
     const { link, forgotten, opened } = flow();
+    expect(link.stop()).toBe(false);
     await link.start();
-    link.stop();
+    expect(link.stop()).toBe(true);
+    expect(link.stop()).toBe(false);
     await vi.advanceTimersByTimeAsync(10 * POLL_MS);
     expect(polls()).toHaveLength(0);
     expect(forgotten).toEqual([codeOf(opened[0]!)]);
@@ -274,11 +276,25 @@ describe('carrying on with a link that was already waiting', () => {
 
   it('opens the same approval page again when the person asked to link, since their tab may be gone', async () => {
     const pending = waiting(5 * 60_000);
-    const { starts } = server();
+    const { starts, polls } = server();
     const { link, opened } = flow();
     await link.resume(pending, { reopen: true, whenGone: 'start' });
     expect(opened).toEqual([pending.linkUrl]);
     expect(starts()).toBe(0);
+    // And goes on asking.
+    await vi.advanceTimersByTimeAsync(POLL_MS);
+    expect(polls()).toHaveLength(2);
+  });
+
+  /** The server hands a code out once: its page, opened again, would only say it was already used. */
+  it('collects an approval that already landed without opening the approval page again', async () => {
+    const pending = waiting(5 * 60_000);
+    server({ polls: [{ status: 200, body: { token: 'tok-already' } }] });
+    const { link, opened, saved, last } = flow();
+    await link.resume(pending, { reopen: true, whenGone: 'start' });
+    expect(opened).toEqual([]);
+    expect(saved).toEqual(['tok-already']);
+    expect(last()).toEqual({ step: 'linked' });
   });
 
   it('keeps to the original deadline', async () => {

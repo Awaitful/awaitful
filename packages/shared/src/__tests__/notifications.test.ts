@@ -40,6 +40,14 @@ describe('registry integrity', () => {
     }
   });
 
+  // Every account sees this row in Settings, and the browser extension is unreleased: it must name no
+  // client, and must not promise earnings a linked device may not make yet.
+  it('describes a linked device without naming a client or claiming it earns', () => {
+    const { description } = NOTIFICATION_CATEGORIES['security.device_linked'];
+    expect(description).not.toMatch(/earn/i);
+    expect(description).not.toMatch(/\b(browser|machine|editor|mac)\b/i);
+  });
+
   it('reserves email for money and security, never for delight', () => {
     // earnings.milestone is the canary: in-app delight, and it must never be emailable.
     expect(NOTIFICATION_CATEGORIES['earnings.milestone'].channels.email).toBeUndefined();

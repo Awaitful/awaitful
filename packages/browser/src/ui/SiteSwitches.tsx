@@ -17,12 +17,16 @@ function either(names: readonly string[]): string {
   return names.length < 3 ? names.join(' or ') : `${names.slice(0, -1).join(', ')} or ${names[names.length - 1]}`;
 }
 
+/** Setting up ends with a site on: the welcome page's way on to the dashboard waits for one. */
+export const FINISH_SETTING_UP = 'Turn on at least one site to finish setting up.';
+
 /**
- * What to say under the switches while setting up: until a site is on, that the browser asks; with
- * lines paused, that they are; otherwise what to do to see the line, on the sites that are on.
+ * What to say under the switches while setting up: until a site is on, that one finishes it and that
+ * the browser asks; with lines paused, that they are; otherwise what to do to see the line, on the
+ * sites that are on.
  */
 export function setUpHint(on: readonly string[], paused = false): string {
-  if (on.length === 0) return ASKS_FOR_A_SITE;
+  if (on.length === 0) return `${FINISH_SETTING_UP} ${ASKS_FOR_A_SITE}`;
   if (paused) {
     return "Sponsored lines are paused in this browser, so none show yet. Turn them back on from the Awaitful icon among your browser's extensions.";
   }

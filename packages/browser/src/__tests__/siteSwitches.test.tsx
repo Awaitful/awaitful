@@ -5,7 +5,7 @@ import { afterEach, describe, expect, it, vi } from 'vitest';
 import { fakeBrowser } from 'wxt/testing/fake-browser';
 import { siteStatusText, type SiteStatus } from '../lib/siteStatus';
 import { SITES } from '../sites';
-import { ASKS_FOR_A_SITE, setUpHint, SiteSwitches } from '../ui/SiteSwitches';
+import { ASKS_FOR_A_SITE, FINISH_SETTING_UP, setUpHint, SiteSwitches } from '../ui/SiteSwitches';
 
 /**
  * The AI chat sites' switches, which the popup and the welcome page share (src/ui/SiteSwitches.tsx),
@@ -89,8 +89,8 @@ describe('SiteSwitches', () => {
 });
 
 describe('setUpHint', () => {
-  it('says the browser asks until a site is on, then what to do to see the line, on the sites that are on', () => {
-    expect(setUpHint([])).toBe(ASKS_FOR_A_SITE);
+  it('says one site finishes setting up, and that the browser asks, until one is on; then what to do to see the line, on the sites that are on', () => {
+    expect(setUpHint([])).toBe(`${FINISH_SETTING_UP} ${ASKS_FOR_A_SITE}`);
     expect(setUpHint(['ChatGPT'])).toMatch(/^You're set\. Ask ChatGPT something, and the line shows above the chat box while it answers\./);
     expect(setUpHint(['ChatGPT', 'Claude'])).toContain('Ask ChatGPT or Claude something');
     // A longer list as the store description writes one.
@@ -101,7 +101,7 @@ describe('setUpHint', () => {
 
   it('says lines are paused rather than that one will show, while the person has paused them', () => {
     expect(setUpHint(['ChatGPT'], true)).toMatch(/^Sponsored lines are paused in this browser/);
-    expect(setUpHint([], true)).toBe(ASKS_FOR_A_SITE);
+    expect(setUpHint([], true)).toBe(`${FINISH_SETTING_UP} ${ASKS_FOR_A_SITE}`);
   });
 });
 

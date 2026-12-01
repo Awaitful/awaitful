@@ -144,6 +144,10 @@
   text-wrap: pretty;
 }
 
+.sitesHint[data-pending='true'] {
+  visibility: hidden;
+}
+
 .notice {
   display: flex;
   gap: var(--space-2);

@@ -25,6 +25,19 @@ export const PlatformIdSchema = z.enum(['vscode', 'macos', 'browser']);
 export const PLATFORM_IDS = PlatformIdSchema.options;
 
 /**
+ * What one linked device of each client is called in front of a person: the word the link page asks
+ * them to link ("Link this browser"), and the word the device lists, their toasts and the link
+ * notification use afterwards. A browser is linked on its own (Chrome and Firefox on one computer are
+ * two links), so it is never "this machine". A `Record` over every platform, so a new client cannot
+ * ship without a word for it.
+ */
+export const DEVICE_NOUN: Readonly<Record<PlatformId, 'machine' | 'browser'>> = {
+  vscode: 'machine',
+  macos: 'machine',
+  browser: 'browser',
+};
+
+/**
  * Which client draws each ad format, declared once. Every format answers to its platform's switches:
  * the release gate and the killswitch act on it, and the admin Serving page lists each platform's
  * formats under it. That is what makes the Browser row there govern every `browser-*` format, now and
