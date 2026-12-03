@@ -16,6 +16,12 @@ Firefox Add-ons as the version's release notes and to Microsoft Edge's testers w
 
 No em dashes. Use a comma, a full stop, or " - ".
 
+## 0.2.2
+
+- The sponsored line shows on Grok again. Grok changed its chat page, and the line had stopped
+  appearing there. It now also stays up for the whole of Grok's answer, and works in every language
+  Grok offers.
+
 ## 0.2.1
 
 - Once you approve the link on awaitful.com, the welcome page comes back to the front if you are still

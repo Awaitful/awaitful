@@ -213,7 +213,7 @@ test('a conversation resting just short of where the line goes holds it down ste
   // Scrolled up just enough that the newest message reaches seven pixels into where the line stays.
   await page.evaluate(() => {
     const scroller = document.querySelector('[data-testid="chat-transcript-scroller"]');
-    const bar = document.querySelector('.query-bar')?.getBoundingClientRect();
+    const bar = document.querySelector('form[data-composer]')?.getBoundingClientRect();
     const messages = document.querySelectorAll('.transcript .m');
     const last = messages[messages.length - 1]?.getBoundingClientRect();
     if (scroller && bar && last) scroller.scrollTop -= bar.top - 44 - last.bottom + 7;

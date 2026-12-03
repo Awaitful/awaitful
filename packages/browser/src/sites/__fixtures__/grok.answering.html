@@ -1,8 +1,14 @@
-<!-- Hand-written, synthetic: Grok's page while it works on an answer. -->
-<div id="response-0">
-  <div role="article" data-testid="assistant-message"></div>
+<!-- Hand-written, synthetic: Grok's page while it works on an answer. Send has become Stop. -->
+<div data-testid="chat-transcript-scroller" role="log">
+  <div role="presentation">
+    <div>
+      <div></div>
+    </div>
+  </div>
 </div>
-<div class="query-bar">
-  <div class="tiptap ProseMirror" contenteditable="true"></div>
-  <button aria-label="Stop model response">Stop</button>
-</div>
+<form data-composer="" data-composer-surface="true" data-composer-layout="inline">
+  <div data-composer-field="" data-composer-surface="true">
+    <div data-testid="chat-input"><div class="tiptap ProseMirror" contenteditable="true" data-query-bar-editor=""></div></div>
+  </div>
+  <button type="button" aria-label="Stop" data-testid="composer-stop">Stop</button>
+</form>

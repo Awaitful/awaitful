@@ -27,8 +27,9 @@ Public copy states what the extension does, never how it tells that an AI is ans
 | Language | English | | |
 | Package | `awaitful-browser-<version>-chrome.zip` | `-firefox.zip`, with `-sources.zip` | the Chrome package |
 
-Both store pages open for anyone with the link while the items are Unlisted and Hidden, and they
-become the website's install links at launch (25K), with Firefox's once its listing exists. Edge signs
+Both store pages open for anyone with the link while the items are Unlisted and Hidden. All three are
+the website's install links (/download and /install, since 2026-12-02); Firefox's opens once its listing
+exists. Edge signs
 the same package with its own key, so its extension ID differs from Chrome's.
 
 Not Developer Tools in Chrome or Edge: Google keeps that category for web developers' tools (debugging,
@@ -214,28 +215,49 @@ pass, usually within a day, and AMO cannot schedule it.
 | Logo | 300 x 300 | Edge | `store/logo-300.png` (`pnpm --filter @awaitful/browser icons`) |
 | Screenshots | exactly 1280 x 800, at least 1 for Chrome, up to 5 (6 for Edge) | Chrome, Edge; Firefox at launch | `store/screenshots/` |
 
-Screenshots show the real thing: the line above the chat box while an AI answers, on a real site, the
-welcome page, and the popup. No other site's logo in view where it can be cropped out. Chrome takes JPEG or PNG without
-transparency, full bleed: square corners, and no window shadow or padding.
+Screenshots show the real thing, framed: each is a real capture, only cropped and scaled, set on the
+website's graphite ground with a short headline in Geist and the signal green, and at most one accent
+ring around the control it is about. Nothing is painted over a site's interface except an opaque box
+over an account's address. Chrome takes JPEG or PNG without transparency, full bleed; its guidance asks
+for the actual experience, visual aids that explain it, and no overwhelming text, so each frame has a
+headline of a few words and one sentence. No other site's logo in view, and no browser's toolbar (Edge
+does not allow other browsers in view): the crops leave both out.
 
-The screenshots, in upload order: `store/screenshots/1-gemini-line.png` (the line while Gemini answers,
-signed out), `2-ai-sites.png` (the welcome page once the browser is linked, with Gemini turned on) and
-`3-popup.png` (the popup). The second and third cover the test account's address. The first and third
-come from the 0.2.0 rehearsal (2026-11-29), the second from 2026-11-30. Chrome and Edge hold the first
-and third so far: add the second with the next listing change, not on its own, since Chrome reviews
-every listing edit and Edge certifies each one again (up to 7 business days), while the published
-listing stays as it was. How they were made, for the next ones:
+The screenshots, in upload order, all in `store/screenshots/` (made 2026-12-03):
 
-- Capture the page only, not the browser's toolbar (Edge does not allow other browsers in view). Paint
-  over the window frame and desktop at the edges with the page's own background; never touch the UI.
-- Cover an address with an opaque box in the text's colour, so it reads as hidden text and not as a
-  loading state. A blur can be read back by guessing names and blurring each the same way.
-- A capture at twice the size (2560 x 1600 from a 1280 x 800 window) is halved in one resample, after
-  the painting and covering, which happen at the capture's own size.
-- Save as sRGB PNG, leaving the capture's metadata behind. A Mac capture carries the display's colour
-  profile, named after the monitor, and a store that ignores it would show the colours shifted.
+1. `1-answer.png` "Earn while your AI answers.": the line on ChatGPT while it writes a note, with the
+   line shown again magnified.
+2. `2-sites.png` "Works where you already chat.": the line and chat box on each of the four sites,
+   name and address beside it, all at one size in windows of one width (Gemini's own chat box is
+   narrower than the others, so it sits inset rather than drawn larger).
+3. `3-link.png` "Link once. Pick your sites.": the welcome page once linked, its site list ringed.
+4. `4-popup.png` "Pause it any time.": the popup, its switch ringed.
+5. `5-privacy.png` "It never reads your chats.": the popup's What leaves your browser, its Never ringed.
 
-Before launch (25K), shoot them again: a paid line rather than the house message, if paid lines are
-what most people will see by then, and a popup with real earnings from an account whose address can be
-shown. Zoom the page in for the line: Chrome shows screenshots at 640 x 400, where today's line text is
-about 4 px tall.
+How they are made: `store/screenshots/frames/capture.mjs` takes the captures from a real Chrome (its
+header says how to start one), `store/screenshots/frames/frames.html` lays the five out, in the
+capture's own pixel coordinates, and `node packages/browser/store/screenshots/frames/render.mjs` renders
+them (Google Chrome and macOS `sips`). The captures go in `frames/src/`, which git ignores because a raw
+capture can show an address or a name: `chatgpt.png`, `claude.png`, `gemini.png` and `grok.png` (each
+with a `.json` of where its line and chat box are) and `welcome.png` (page captures, 2560 x 1600), and
+`chrome-popup.png` and `chrome-popup-privacy.png` (the popup page opened in a Chrome tab at 360 px wide
+and twice the size, so it reads as Chrome's and not Firefox's, whose popup says "Firefox asks you
+first"). A chat capture asks one neutral question in the light theme and catches the line while the AI
+is still answering, its dots held at three and no caret in the chat box, so the four sites show the
+same moment. To make one by hand instead:
+
+- Capture at twice the size (a 1280 x 800 window on a Retina display, 2560 x 1600), so a reshoot at the
+  same window size keeps the crops' coordinates. The render draws at twice the size and halves in one
+  resample.
+- Convert to sRGB before it goes in `frames/src/`: `sips -s format png --matchTo '/System/Library/ColorSync/Profiles/sRGB Profile.icc' in.jpg --out frames/src/name.png`.
+  A Mac capture carries the display's colour profile, named after the monitor, and a store that ignores
+  it would show the colours shifted.
+- Cover an address with an opaque box in the text's colour (`.cover` in frames.html), so it reads as
+  hidden text and not as a loading state. A blur can be read back by guessing names and blurring each
+  the same way.
+- Use a neutral question, nothing personal, and a signed-in account with no history or name in view.
+
+The four chat captures and both popup screens are from Chrome, 2026-12-03, with the house message
+"Your ad here. Reach people while their AI thinks." To show a paid line instead ("Ads via Awaitful"),
+capture while a campaign serves the capturing account and render again. If a site has moved its chat
+box, work its crop out again from the `.json` beside the capture, as frames.html's header says.

@@ -497,3 +497,14 @@ export type DocFeedbackRequestInput = z.input<typeof DocFeedbackRequestSchema>;
  */
 export const DeviceLinkStartRequestSchema = z.object({ state: z.string().uuid() });
 export const DeviceLinkPollQuerySchema = z.object({ state: z.string().uuid() });
+
+/**
+ * What the link page asks after approving, with the approver's own website session: has the app that
+ * started the link picked it up? The device exists only from that moment, so this is the one honest
+ * answer to "is it linked". `waiting`: approved, not collected yet. `connected`: the app collected its
+ * device token. `unknown`: no approval of this account's under this code, for example because it ran
+ * out uncollected after the app stopped waiting.
+ */
+export const DeviceLinkStatusQuerySchema = z.object({ state: z.string().uuid() });
+export const DEVICE_LINK_STATUSES = ['waiting', 'connected', 'unknown'] as const;
+export type DeviceLinkStatus = (typeof DEVICE_LINK_STATUSES)[number];

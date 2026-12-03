@@ -12,6 +12,7 @@ import {
   KillswitchQuerySchema,
   PatchReportRequestSchema,
   RemoteSurfacePreferenceRequestSchema,
+  RemoteTerminalPreferenceRequestSchema,
   SurfaceAppliedRequestSchema,
   TerminalAppliedRequestSchema,
 } from '../schemas.js';
@@ -35,6 +36,7 @@ import {
  *   POST /v1/me/terminal-applied — TerminalAppliedRequestSchema
  *   POST /v1/me/auto-apply    — AutoApplyReportSchema
  *   POST /v1/me/surface-choice — RemoteSurfacePreferenceRequestSchema (two-way sync; synced devices only)
+ *   POST /v1/me/terminal-choice — RemoteTerminalPreferenceRequestSchema (the same, for the terminal line)
  *   POST /v1/auth/link/start  — DeviceLinkStartRequestSchema
  *   GET  /v1/auth/link/poll   — DeviceLinkPollQuerySchema
  * The remaining calls — GET /v1/me, /v1/earnings/summary — are parameterless: no body, no query,
@@ -151,6 +153,12 @@ describe('egress whitelist — what leaves the machine', () => {
     // format there. The same coarse surface id the applied-surface report already sends - no path, no
     // filename, no content - and the server accepts it only under this device's own sync opt-in.
     expect(keysOf(RemoteSurfacePreferenceRequestSchema)).toEqual(['surface']);
+  });
+
+  it('POST /v1/me/terminal-choice carries only whether a synced device turned the terminal line on', () => {
+    // The terminal's half of two-way sync: one boolean, sent only from a device with sync on. The
+    // schema also takes null, which only the website sends (it hands the choice back to each device).
+    expect(keysOf(RemoteTerminalPreferenceRequestSchema)).toEqual(['enabled']);
   });
 
   it('POST /v1/auth/link/start carries only a random state nonce — no account, no content', () => {

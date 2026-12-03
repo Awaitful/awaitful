@@ -8,7 +8,7 @@ export const POLL_MS = 2_000;
 /**
  * How long to keep asking: as long as the server keeps a link code, then one last check. A link
  * approved at minute nine, after signing up and verifying an email, is still collected, rather than
- * approved on the website and left on the account with nothing holding it.
+ * approved on the website and never picked up.
  */
 export const LINK_TIMEOUT_MS = DEFAULTS.deviceLinkTtlSeconds * 1_000;
 

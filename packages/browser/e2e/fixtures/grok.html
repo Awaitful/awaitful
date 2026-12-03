@@ -1,7 +1,8 @@
 <!doctype html>
-<!-- Synthetic: a stand-in for Grok's chat page as the layout probes found it (src/sites/README.md), for the
-     end-to-end tests: the chat box floats over the conversation, whose own bottom padding leaves empty
-     space above it. Never a real page or a real conversation. -->
+<!-- Synthetic: a stand-in for Grok's chat page as the layout probes found it (src/sites/README.md, the
+     redesign seen 2026-12-03), for the end-to-end tests: the chat box is the composer form itself and
+     floats over the conversation, whose own bottom padding leaves empty space above it, in a plain layer
+     inside the transcript's presentation wrapper. Never a real page or a real conversation. -->
 <html lang="en" class="light"><head><meta charset="utf-8"><title>Grok</title><style>
 html,body{margin:0;height:100%}
 body{font-family:Inter,ui-sans-serif,system-ui,sans-serif;font-size:16px;background:#f9f8f7;color:#141414}
@@ -17,18 +18,16 @@ html.dark .sidebar{border-color:#262422}
 .me{background:#fff;border:1px solid #e6e5e3;border-radius:24px;padding:10px 16px;margin-left:auto;width:fit-content;max-width:70%}
 html.dark .me{background:#1f1e1d;border-color:#2f2d2b}
 .composer-dock{position:absolute;left:0;right:0;bottom:0;z-index:40;padding:0 24px 16px}
-form[data-composer="true"]{max-width:752px;margin:0 auto;display:flex;flex-direction:column;gap:8px}
-.query-wrap{display:flex;flex-direction:column}
-.query-bar{height:72px;border-radius:24px;background:#fff;border:1px solid #e6e5e3;box-sizing:border-box;padding:0 12px 0 22px;display:flex;align-items:center;justify-content:space-between;color:#8a8886}
-html.dark .query-bar{background:#262422;border-color:#33302d;color:#9b9894}
-.query-bar button{width:40px;height:40px;border-radius:20px;border:0;background:#141414;color:#fff}
-html.dark .query-bar button{background:#f2f2f2;color:#141414}
+form[data-composer]{max-width:752px;margin:0 auto;height:72px;border-radius:29px;background:#fefefc;border:1px solid #e6e5e3;box-sizing:border-box;padding:0 12px 0 22px;display:flex;align-items:center;justify-content:space-between;color:#8a8886}
+html.dark form[data-composer]{background:#262422;border-color:#33302d;color:#9b9894}
+form[data-composer] button{width:40px;height:40px;border-radius:20px;border:0;background:#141414;color:#fff}
+html.dark form[data-composer] button{background:#f2f2f2;color:#141414}
 </style></head><body><div id="grok-app-root"><div class="sidebar"></div><div id="grok-content-area" role="main"><div class="chat-column">
-<div data-testid="chat-transcript-scroller" role="region"><div class="transcript">
+<div data-testid="chat-transcript-scroller" role="log"><div role="presentation"><div class="transcript">
 <div class="m me">Summarise today's top three stories in tech.</div>
 <div class="m">Here are the three stories most people are talking about, each in a sentence.</div>
 <div class="m me">Shorter, please.</div>
 <div class="m" id="answer">Three headlines, one line each.</div>
-</div></div>
-<div class="composer-dock"><form data-composer="true"><div class="query-wrap"><div class="query-bar"><span>What do you want to know?</span><button type="button" aria-label="Submit">&#8593;</button></div></div></form></div>
+</div></div></div>
+<div class="composer-dock"><form data-composer="" data-composer-surface="true" data-composer-layout="inline"><div data-composer-field="" data-composer-surface="true"><span>What do you want to know?</span></div><button type="submit" aria-label="Send" data-composer-action="send" data-testid="chat-submit">&#8593;</button></form></div>
 </div></div></div></body></html>

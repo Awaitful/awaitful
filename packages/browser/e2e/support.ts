@@ -166,14 +166,27 @@ export const SITES: ReadonlyArray<{
     agent: 'grok-chat',
     file: 'grok.html',
     csp: "default-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' blob: data: https:; font-src 'self'",
+    // Send becomes Stop in the chat box while Grok answers, as on the live page.
     answer: on => {
-      const stop = document.querySelector('[aria-label="Stop model response"]');
+      const form = document.querySelector('form[data-composer]');
+      const send = form?.querySelector('[data-testid="chat-submit"]');
+      const stop = form?.querySelector('[data-testid="composer-stop"]');
       if (on && !stop) {
         const button = document.createElement('button');
-        button.setAttribute('aria-label', 'Stop model response');
-        document.querySelector('.query-bar')?.append(button);
+        button.type = 'button';
+        button.setAttribute('aria-label', 'Stop');
+        button.setAttribute('data-testid', 'composer-stop');
+        if (send) send.replaceWith(button);
+        else form?.append(button);
       }
-      if (!on) stop?.remove();
+      if (!on && stop) {
+        const button = document.createElement('button');
+        button.type = 'submit';
+        button.setAttribute('aria-label', 'Send');
+        button.setAttribute('data-composer-action', 'send');
+        button.setAttribute('data-testid', 'chat-submit');
+        stop.replaceWith(button);
+      }
     },
     dark: on => {
       document.documentElement.className = on ? 'dark' : 'light';

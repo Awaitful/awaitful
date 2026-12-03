@@ -200,7 +200,7 @@ test('a correction this version cannot use leaves its site on the built-in marke
       // Part of an attribute's value, and a line break inside one: neither is a plain selector, and
       // neither ever matches these pages, so a line shows only if the built-in markers are the ones used.
       'claude.ai': { answering: ['[data-is-streaming^="x"]'] },
-      'grok.com': { answering: ['[aria-label="Stop\nmodel response"]'] },
+      'grok.com': { answering: ['[data-testid="composer\nstop"]'] },
     },
   });
   const page = await openChat(extension.context, 'claude.ai');

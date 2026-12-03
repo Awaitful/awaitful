@@ -1,0 +1,288 @@
+<!doctype html>
+<!--
+  The store screenshots, composed: five 1280 x 800 frames in the website's own tokens (graphite and
+  signal green, Geist). `render.mjs` opens this page once per frame (?n=1..5) and saves the PNGs.
+
+  The captures are the real thing and are never painted over: each one is only CROPPED and scaled.
+  Two things are drawn on top, and both are allowed by listing.md: an opaque box over an account's
+  address, and an accent ring around the control a frame is about. Coordinates are in the capture's
+  own pixels (2560 x 1600), so a reshoot at the same window size only moves numbers here.
+
+  Sources live in ./src (gitignored: raw captures can show an address or a name), made by capture.mjs.
+  See listing.md, Images. The chat captures are 2560 x 1600 page captures, each with a <site>.json of
+  where its line and chat box are (CSS px, so twice them here); the popup ones are the popup page at
+  360 px, 2x (--iw). Frame 2 draws every site at one scale, in windows of one width (768 CSS px, the
+  widest chat box, plus 10 each side) centred on its chat box: Gemini's is narrower, 660.
+-->
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Awaitful store screenshots</title>
+<link rel="stylesheet" href="/packages/shared/styles/primitives.css">
+<style>
+  @font-face {
+    font-family: Geist;
+    src: url('/packages/browser/public/fonts/geist/Geist-Variable.woff2') format('woff2');
+    font-weight: 100 900;
+  }
+  @font-face {
+    font-family: 'Geist Mono';
+    src: url('/packages/browser/public/fonts/geist/GeistMono-Variable.woff2') format('woff2');
+    font-weight: 100 900;
+  }
+  * { box-sizing: border-box; margin: 0; }
+  html, body { background: var(--neutral-1000); }
+  body {
+    font-family: Geist, system-ui, sans-serif;
+    -webkit-font-smoothing: antialiased;
+    font-feature-settings: 'ss01';
+    color: var(--paper-0);
+  }
+
+  /* One frame = one screenshot. Flat graphite ground: the accent is a signal, never a wash. */
+  .frame {
+    position: relative;
+    width: 1280px;
+    height: 800px;
+    overflow: hidden;
+    background: var(--neutral-950);
+    display: none;
+  }
+  .frame.on { display: block; }
+
+  .brand {
+    position: absolute;
+    left: 72px;
+    top: 60px;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    font-size: 20px;
+    font-weight: 600;
+    letter-spacing: -0.01em;
+    color: var(--paper-0);
+  }
+  .brand svg { width: 26px; height: 26px; }
+
+  .copy {
+    position: absolute;
+    left: 72px;
+    top: 0;
+    bottom: 0;
+    width: 380px;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    gap: 22px;
+  }
+  .copy.high { justify-content: flex-start; padding-top: 168px; }
+  h1 {
+    font-size: 54px;
+    line-height: 1.04;
+    font-weight: 640;
+    letter-spacing: -0.032em;
+    text-wrap: balance;
+  }
+  h1 em { font-style: normal; color: var(--accent-400); }
+  .sub {
+    font-size: 21px;
+    line-height: 1.45;
+    color: var(--paper-300);
+    letter-spacing: -0.005em;
+    text-wrap: pretty;
+  }
+
+  /* A crop of a capture: the window onto (x, y, w, h) of the source, scaled by s. */
+  .shot {
+    position: absolute;
+    width: calc(var(--w) * var(--s) * 1px);
+    height: calc(var(--h) * var(--s) * 1px);
+    overflow: hidden;
+    border-radius: 14px;
+    background: #fff;
+    box-shadow:
+      0 0 0 1px oklch(100% 0 0 / 0.07),
+      0 2px 4px oklch(0% 0 0 / 0.25),
+      0 28px 70px -18px oklch(0% 0 0 / 0.65);
+  }
+  .shot > img {
+    position: absolute;
+    left: calc(var(--x) * var(--s) * -1px);
+    top: calc(var(--y) * var(--s) * -1px);
+    width: calc(var(--iw, 2560) * var(--s) * 1px);
+  }
+  /* Both overlays take source coordinates (--cx, --cy, --cw, --ch) and inherit the crop's. */
+  .cover, .ring {
+    position: absolute;
+    left: calc((var(--cx) - var(--x)) * var(--s) * 1px);
+    top: calc((var(--cy) - var(--y)) * var(--s) * 1px);
+    width: calc(var(--cw) * var(--s) * 1px);
+    height: calc(var(--ch) * var(--s) * 1px);
+  }
+  /* An address, hidden as text rather than blurred (a blur can be guessed back). */
+  .cover { background: var(--ink-900); border-radius: 3px; }
+  .ring {
+    border: 2.5px solid var(--accent-600);
+    border-radius: 12px;
+    box-shadow: 0 0 0 4px oklch(62% 0.175 145 / 0.16);
+  }
+
+  /* Frame 1: the line again, magnified, in the empty part of the chat above it, with a stem down to it. */
+  .lens {
+    position: absolute;
+    padding: 10px;
+    border-radius: 16px;
+    background: #fff;
+    box-shadow:
+      0 0 0 1px oklch(100% 0 0 / 0.1),
+      0 30px 60px -16px oklch(0% 0 0 / 0.7);
+  }
+  .lens .shot { position: relative; box-shadow: none; border-radius: 8px; }
+  .stem {
+    position: absolute;
+    width: 2px;
+    background: var(--accent-400);
+    border-radius: 1px;
+  }
+
+  /* Frame 2: one row per site, its name and address beside the line as that site draws it. */
+  .rows {
+    position: absolute;
+    left: 0;
+    right: 0;
+    top: 224px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 16px;
+  }
+  .row { display: flex; align-items: center; gap: 28px; margin-left: -208px; }
+  .site { width: 180px; flex: none; text-align: right; }
+  .site b { display: block; font-size: 24px; font-weight: 620; letter-spacing: -0.02em; }
+  .site span {
+    display: block;
+    margin-top: 4px;
+    font-family: 'Geist Mono', ui-monospace, monospace;
+    font-size: 14px;
+    color: var(--paper-500);
+  }
+  .row .shot { position: relative; }
+  .top {
+    position: absolute;
+    left: 72px;
+    right: 72px;
+    top: 96px;
+    text-align: center;
+  }
+  .top .sub { margin: 12px auto 0; max-width: 760px; }
+</style>
+</head>
+<body>
+
+<template id="mark">
+  <svg viewBox="0 0 512 512" aria-hidden="true">
+    <rect width="512" height="512" rx="112" fill="#163300"/>
+    <g transform="translate(256 256) scale(1.4) translate(-257.5 -220)" fill="none" stroke="#9FE870" stroke-width="60" stroke-linecap="round" stroke-linejoin="round">
+      <line x1="140" y1="335" x2="250" y2="105"/>
+      <polyline points="255,335 315,210 375,335"/>
+    </g>
+  </svg>
+</template>
+
+<!-- 1. The line, in a real chat, while the AI answers -->
+<section class="frame" data-n="1" data-name="answer">
+  <div class="brand"></div>
+  <div class="copy high">
+    <h1>Earn while your AI <em>answers.</em></h1>
+    <p class="sub">One sponsored line above the chat box, only while the AI is answering. Gone the moment it is done.</p>
+  </div>
+  <div class="shot" style="--x:524; --y:100; --w:1616; --h:1500; --s:0.4293; left:514px; top:78px;">
+    <img src="src/chatgpt.png" alt="">
+    <i class="ring" style="--cx:556; --cy:1352; --cw:1552; --ch:88;"></i>
+  </div>
+  <div class="lens" style="left:340px; top:512px;">
+    <div class="shot" style="--x:564; --y:1360; --w:1536; --h:72; --s:0.5729;">
+      <img src="src/chatgpt.png" alt="">
+    </div>
+  </div>
+  <div class="stem" style="left:860px; top:573px; height:42px;"></div>
+</section>
+
+<!-- 2. The same line on each AI chat site -->
+<section class="frame" data-n="2" data-name="sites">
+  <div class="brand"></div>
+  <div class="top">
+    <h1>Works where you <em>already chat.</em></h1>
+    <p class="sub">ChatGPT, Claude, Gemini™ and Grok, on the sites you turn on. Nowhere else.</p>
+  </div>
+  <div class="rows">
+    <div class="row">
+      <div class="site"><b>ChatGPT</b><span>chatgpt.com</span></div>
+      <div class="shot" style="--x:544; --y:1340; --w:1576; --h:232; --s:0.4822;"><img src="src/chatgpt.png" alt=""></div>
+    </div>
+    <div class="row">
+      <div class="site"><b>Claude</b><span>claude.ai</span></div>
+      <div class="shot" style="--x:492; --y:1324; --w:1576; --h:216; --s:0.4822;"><img src="src/claude.png" alt=""></div>
+    </div>
+    <div class="row">
+      <div class="site"><b>Gemini™</b><span>gemini.google.com</span></div>
+      <div class="shot" style="--x:544; --y:1266; --w:1576; --h:256; --s:0.4822;"><img src="src/gemini.png" alt=""></div>
+    </div>
+    <div class="row">
+      <div class="site"><b>Grok</b><span>grok.com</span></div>
+      <div class="shot" style="--x:492; --y:1344; --w:1576; --h:244; --s:0.4822;"><img src="src/grok.png" alt=""></div>
+    </div>
+  </div>
+</section>
+
+<!-- 3. Linked, and the sites it may run on -->
+<section class="frame" data-n="3" data-name="link">
+  <div class="brand"></div>
+  <div class="copy">
+    <h1>Link once. <em>Pick your sites.</em></h1>
+    <p class="sub">Sign in to link this browser, then turn on the AI chat sites you use. Awaitful runs only on those.</p>
+  </div>
+  <div class="shot" style="--x:707; --y:360; --w:1150; --h:1193; --s:0.58; left:541px; top:54px;">
+    <img src="src/welcome.png" alt="">
+    <i class="cover" style="--cx:947; --cy:573; --cw:130; --ch:33;"></i>
+    <i class="ring" style="--cx:752; --cy:684; --cw:1058; --ch:560;"></i>
+  </div>
+</section>
+
+<!-- 4. The popup: earnings and the switch -->
+<section class="frame" data-n="4" data-name="popup">
+  <div class="brand"></div>
+  <div class="copy">
+    <h1>Pause it <em>any time.</em></h1>
+    <p class="sub">What you have earned, the sites that are on, and one switch for the sponsored line, in your toolbar.</p>
+  </div>
+  <div class="shot" style="--iw:720; --x:0; --y:0; --w:720; --h:742; --s:0.83; left:592px; top:92px;">
+    <img src="src/chrome-popup.png" alt="">
+    <i class="cover" style="--cx:167; --cy:377; --cw:122; --ch:32;"></i>
+    <i class="ring" style="--cx:597; --cy:208; --cw:94; --ch:62;"></i>
+  </div>
+</section>
+
+<!-- 5. What leaves the browser -->
+<section class="frame" data-n="5" data-name="privacy">
+  <div class="brand"></div>
+  <div class="copy">
+    <h1>It never reads <em>your chats.</em></h1>
+    <p class="sub">It notices only whether the AI is answering, never what anyone writes. Every request it makes is listed, right in the extension.</p>
+  </div>
+  <div class="shot" style="--iw:720; --x:0; --y:120; --w:720; --h:1546; --s:0.46; left:700px; top:44px;">
+    <img src="src/chrome-popup-privacy.png" alt="">
+    <i class="ring" style="--cx:26; --cy:1456; --cw:668; --ch:184;"></i>
+  </div>
+</section>
+
+<script>
+  const n = new URLSearchParams(location.search).get('n') ?? '1';
+  for (const f of document.querySelectorAll('.frame')) f.classList.toggle('on', f.dataset.n === n);
+  const mark = document.getElementById('mark').content;
+  for (const b of document.querySelectorAll('.brand')) {
+    b.append(mark.cloneNode(true), 'Awaitful');
+  }
+</script>
+</body>
+</html>

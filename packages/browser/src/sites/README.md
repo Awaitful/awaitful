@@ -80,12 +80,19 @@ were measured signed in.
 
 | Marker | Meaning | Evidence |
 | --- | --- | --- |
-| `button[aria-label="Stop model response"]` | Stop in the composer while Grok thinks or searches. | Confirmed live by the owner on 2026-10-23, Chrome and Firefox. The English text was first inferred from the Portuguese label Yappable saw live ("Parar a resposta do modelo", 2026-09-28). |
+| `button[data-testid="composer-stop"]` | Send in the chat box becomes this Stop button from the moment a question goes until the answer's last word. | Grok's redesign, watched live by Awaitful on 2026-12-03 in Chrome, signed in: present from 0.2 s to the end of a 17-second answer, text streaming included, and gone once it ended. |
 
-The weakest of the four: no language-independent marker was found, so Grok in another language is not
-caught, and the button goes away before the answer's text streams, so the time spent writing is
-missed. Grok also shows a bare "Stop" button while it reads an answer aloud, which is why no looser
-label is used.
+Language-independent, and it covers the whole answer, so Grok is no longer the weakest of the four.
+Grok's other Stop buttons (reading an answer aloud is "Stop reading"; tasks and recordings have a bare
+"Stop") carry no such test id, which is why no label is used.
+
+**History.** Until Grok's redesign the marker was `button[aria-label="Stop model response"]`, checked
+live on 2026-10-23 (English only, and gone before the answer's text streamed). By 2026-12-03 that label
+was no longer in Grok's English text at all, the chat box's form had changed from
+`data-composer="true"` to an empty `data-composer`, its `.query-bar` class was gone (Grok's classes are
+now generated, `grok-…`, and change between builds), and the transcript had gained a presentation
+wrapper. The line showed on no Grok page from then until the fix (found by the owner, 2026-12-03, in
+Chrome and Firefox).
 
 ## Where the line goes (`builtIn.ts`)
 
@@ -146,8 +153,12 @@ leaves, and the site's dark-theme markers. All plain selectors, held to the same
     takes the page's background whenever the conversation scrolls behind it.
   - Gemini: `input-area-v2` sits in `.input-area-container`, below the conversation, in flow; the
     conversation's own scroller spaces its children 52 px apart, so it is no place for room.
-  - Grok: the query bar floats over the conversation, whose content (the first child of
-    `[data-testid="chat-transcript-scroller"]`) has bottom padding that leaves space above it.
+  - Grok (redesign, measured live 2026-12-03): the chat box is the composer form itself
+    (`form[data-composer]`, the rounded box with the border) and floats over the conversation, whose
+    content (the plain layer at `[data-testid="chat-transcript-scroller"] > [role="presentation"] > div`)
+    has bottom padding that leaves space above it. A stand-in line 36 px tall, 8 px above the chat box,
+    found that layer under all 99 of its points while Grok answered, and Grok's follow-up suggestions
+    under some of them once it had finished.
 - **Page constraints.** Gemini enforces Trusted Types and allows images only from Google, `data:` and
   `blob:`; Claude and Grok refuse fonts from `data:`. So the line is built node by node, loads nothing,
   uses the system's font, and shows an advertiser's icon only as the `data:` image the server made. Its

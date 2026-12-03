@@ -101,14 +101,15 @@ export const BUILT_IN: Readonly<Record<SiteId, SiteSelectors>> = {
     followsSystem: [],
   },
   'grok.com': {
-    // The weakest of the four: an English label (confirmed live 2026-10-23), so Grok in another
-    // language is missed, and the button goes before the answer's text comes.
-    answering: ['button[aria-label="Stop model response"]'],
+    // Grok's redesign (seen live 2026-12-03): Send becomes this Stop button from the moment a question
+    // goes until the answer's last word, in every UI language.
+    answering: ['button[data-testid="composer-stop"]'],
     layouts: [
       {
-        // The chat box floats over the conversation, whose own padding leaves empty space above it.
-        chatBox: ['form[data-composer="true"] .query-bar'],
-        free: { within: '[data-testid="chat-transcript-scroller"] > div' },
+        // The chat box is the form itself, and floats over the conversation, whose own padding leaves
+        // empty space above it, in the plain layer inside the transcript's presentation wrapper.
+        chatBox: ['form[data-composer]'],
+        free: { within: '[data-testid="chat-transcript-scroller"] > [role="presentation"] > div' },
       },
     ],
     dark: ['html.dark'],

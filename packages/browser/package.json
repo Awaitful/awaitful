@@ -1,6 +1,6 @@
 {
   "name": "@awaitful/browser",
-  "version": "0.2.1",
+  "version": "0.2.2",
   "private": true,
   "type": "module",
   "description": "Awaitful for Chrome, Edge and Firefox: one sponsored line while your AI chat answers.",

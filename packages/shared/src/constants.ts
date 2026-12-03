@@ -12,16 +12,16 @@ export const DEFAULTS = {
   // client sends a longer backlog over several flushes (client/eventQueue.ts, and the Mac app's
   // EventQueue.swift).
   maxEventsPerBatch: 100,
-  // How long a device-link code waits on the server for approval, and how long an approved link's
-  // token then waits to be collected. The browser extension asks until the code has expired, plus one
-  // last check, so a link approved at minute nine (after signing up and verifying an email, say) is
-  // still collected rather than left on the account with nothing holding it.
+  // How long a device-link code waits on the server for approval, and how long an approval then waits
+  // for its app to collect it (the device token is minted only then). Every client asks this long; the
+  // browser extension adds one last check, so a link approved at minute nine (after signing up and
+  // verifying an email, say) is still collected rather than never picked up.
   deviceLinkTtlSeconds: 600,
   // Per-ACCOUNT fraud caps on a developer's daily earnings, summed across all their devices (a
   // complement to the per-device rate-card caps). Beyond the daily cap, the developer stops earning
-  // for the UTC day but the advertiser is still billed (as unlinked) - excess dropped, never a free
-  // impression. Cross the ceiling and the account auto-freezes for review (still accrues nothing,
-  // cannot withdraw). The live values are the ones an admin sets on the Budget page (PlatformConfig);
+  // for the UTC day but the advertiser is still billed (the platform keeps the share) - excess dropped,
+  // never a free impression. Cross the ceiling and the account auto-freezes for review (still accrues
+  // nothing, cannot withdraw). The live values are the ones an admin sets on the Budget page (PlatformConfig);
   // these apply only where none is set. The cap fallback is deliberately low: while the platform funds
   // its own inventory, an unset cap should cost little, not hand every account a generous allowance.
   accountDailyCapUsd: 1,
@@ -167,6 +167,15 @@ export const LINKS = {
    * .vsix. There is no "latest release matching a tag prefix" on GitHub.
    */
   macDownload: 'https://awaitful.com/download/mac',
+
+  /**
+   * The browser extension's store pages. Until its release (BUILD_PLAN 25K) Chrome's is unlisted and
+   * Edge's hidden, so they open for anyone holding the link and for nobody searching the store, and
+   * Firefox's opens only once a listed version is approved.
+   */
+  chromeWebStore: 'https://chromewebstore.google.com/detail/lmeahlaebcchgiphmjfapeiliicdidbj',
+  edgeAddons: 'https://microsoftedge.microsoft.com/addons/detail/mppdmbmllmbcdnijcdbgdkolkmdighnn',
+  firefoxAddons: 'https://addons.mozilla.org/firefox/addon/awaitful/',
 
   /** Live uptime, independently hosted (BetterStack) - a receipt nobody has to take our word for. */
   statusPage: 'https://status.awaitful.com',

@@ -1,10 +1,18 @@
-<!-- Hand-written, synthetic: Grok's page with no answer being written. It holds the bare "Stop"
-     button Grok shows while it reads an answer aloud, which must NOT count. -->
-<div id="response-0">
-  <div role="article" data-testid="assistant-message">Answer</div>
-  <button aria-label="Stop">Stop reading</button>
+<!-- Hand-written, synthetic: Grok's page with no answer being written. It holds the look-alikes that
+     must NOT count: Send in the chat box, the "Stop reading" button Grok shows while it reads an answer
+     aloud, and a bare "Stop" elsewhere on the page (Grok has several, for tasks and recordings). -->
+<div data-testid="chat-transcript-scroller" role="log">
+  <div role="presentation">
+    <div>
+      <div>Answer</div>
+      <button aria-label="Stop reading">Stop reading</button>
+      <button aria-label="Stop">Stop</button>
+    </div>
+  </div>
 </div>
-<div class="query-bar">
-  <div class="tiptap ProseMirror" contenteditable="true"></div>
-  <button type="submit" data-testid="chat-submit" aria-label="Submit">Send</button>
-</div>
+<form data-composer="" data-composer-surface="true" data-composer-layout="inline">
+  <div data-composer-field="" data-composer-surface="true">
+    <div data-testid="chat-input"><div class="tiptap ProseMirror" contenteditable="true" data-query-bar-editor=""></div></div>
+  </div>
+  <button type="submit" aria-label="Send" data-composer-action="send" data-testid="chat-submit">Send</button>
+</form>

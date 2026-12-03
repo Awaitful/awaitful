@@ -44,12 +44,11 @@ free-text field, no path, no buffer, no file content anywhere in this table.
 | --- | --- |
 | `placement` | which surface is rendering (`status-bar`, `thinking-line`, `chat-banner`, …) |
 | `platform` | which Awaitful client is running: `vscode`, `macos`, or `browser`. One of three fixed values, nothing else. It lets us stop one client having problems without stopping the others. |
-| `hints` | **coarse, opt-in only** (e.g. hour-of-day). Never content. Off unless you enable it. |
+| `hints` | an optional coarse hint (e.g. hour-of-day) the server accepts; no Awaitful app sends it on this request today. The browser extension's opt-in hints travel with its events instead (below). |
 
 Plus your device token in the `Authorization` header (see §Device token).
 
-When fetching a patch recipe, the client also sends the Claude Code `agent`/`build` identifier and
-an optional `channel` (`stable` or `canary`) - a coarse rollout selector, never content.
+The editor also looks up the patch recipe for your Claude Code build, on its own schedule: see §9.
 
 ### 2. Report ad events - `POST /v1/events`
 A batch of `{ deviceId, events[] }`. Each event carries **only**:
@@ -113,9 +112,9 @@ So the panel can show whose account is earning and how much. A device token can 
 two routes and nothing else - it can never move money, change campaigns, or enumerate devices.
 
 ### 6. Report an applied surface - `POST /v1/me/surface-applied`
-If you set a preferred surface from the web dashboard, this is how a linked device confirms which
-surface it actually ended up on - `surface` (e.g. `thinking-line`) - and, when a requested surface
-could not be applied here, a coarse `failure` reason drawn from a fixed list: `unsupported-build`,
+A linked editor reports which surface it actually ended up on - `surface` (e.g. `thinking-line`) - when
+it first checks in and whenever that changes, and, when a requested surface could not be applied here,
+a coarse `failure` reason drawn from a fixed list: `unsupported-build`,
 `foreign-conflict`, `health-check-failed`, `settings-read-only`, or `error`. That reason is one of
 those labels and nothing else - never a path, a filename, or the name of another tool. It exists so
 the dashboard can show WHY a format did not switch on (instead of an endless "confirm in your
@@ -125,9 +124,12 @@ has happened on any device yet". It carries no content and cannot change anythin
 ### 7. Report the terminal status line - `POST /v1/me/terminal-applied`
 The same thing as above, for the terminal line, which is additive rather than one of the surfaces.
 One field, `enabled` (`true` or `false`), nothing else. Both outcomes are reported: a device that
-turns the line off is confirming just as much as one that turns it on. Asking for it from the
-dashboard never applies it on its own - turning it on changes `~/.claude/settings.json`, so your
-editor asks you there first, and this is only how it tells the dashboard what actually happened.
+turns the line off is confirming just as much as one that turns it on. Turning it on changes
+`~/.claude/settings.json`, so a request from the dashboard to turn it on applies on its own only on an
+editor where **Sync across devices** is on; any other editor with Claude Code asks you there, once. A
+request to turn it off applies on any editor where the line is on, synced or not, and puts back the
+status line you had before. Either way, this report is only how the editor tells the dashboard what
+actually happened.
 
 The same reporting covers the **Sync across devices** switch in that panel: turning it on or off sends
 one boolean, `enabled`, to `POST /v1/me/auto-apply`, so your dashboard can show which editors will apply
@@ -142,9 +144,28 @@ coarse surface id already sent above: no path, no filename, no content. The serv
 device you have turned sync on for, and with sync off, changing the format stays on that machine and
 nothing is sent.
 
+The terminal line works the same way. With **Sync across devices** on, turning it on or off in that
+panel sends one boolean, `enabled`, to `POST /v1/me/terminal-choice`, so the change sticks instead of the
+dashboard's last value switching it back, and your other editors follow it as they would a request from
+the dashboard (above). Nothing else is sent, the server accepts it only from a device with sync on, and
+with sync off nothing is sent.
+
 ### 8. Sign-in / device link - `POST /v1/auth/link/*`
 The one-time flow that ties this device to your account. Exchanges a link code for a device
 token. No content.
+
+### 9. Look up the patch recipe for your Claude Code build - `GET /v1/recipe`
+About once a minute in each open editor window while Claude Code is installed, signed in or not, and
+whichever ad format you use, the editor asks which known-good patch fits the Claude Code build it
+found, so a new version of Claude Code can be supported without an update to the extension:
+
+| field | what it is |
+| --- | --- |
+| `agent` | always `claude-code` |
+| `build` | the name of Claude Code's own extension folder, for example `anthropic.claude-code-2.1.333-darwin-arm64`: its version and the kind of system it was built for |
+| `channel` | an optional rollout selector (`stable` or `canary`) the server accepts; no client sends it today |
+
+Plus your device token in the `Authorization` header once this editor is linked. Never content.
 
 ## Device token
 After you sign in, the device holds one opaque, revocable token, sent as
@@ -196,25 +217,14 @@ not sold through the App Store. It asks `awaitful.com` whether a newer version e
 accept one, downloads it from our GitHub releases. That is the only reason it contacts anything other
 than the ad server, and it is the same mechanism most Mac apps outside the App Store use.
 
-That check carries a short description of the machine, so we can tell which macOS versions and which
-kind of Mac people actually run:
-
-| what | why it is useful |
-| --- | --- |
-| macOS version | when we can require a newer macOS and stop supporting an old one |
-| Mac model, processor type and core count | whether an Intel build is still worth shipping |
-| memory | the same question, for machines that are simply old |
-| preferred language | whether translating the app would reach anybody |
-| the app version you are on | whether a release is reaching people or getting stuck |
-
-It is sent occasionally rather than on every check, it is not tied to your account, and it never
-travels with your device token. It tells us about the computer, never about you or your work: no
-name, no address, no serial number, and nothing at all about your code, your prompts or what your
-agent is doing. Those remain governed by the rule at the top of this document.
+That check sends the app's name and version, and Sparkle's, in its User-Agent, and nothing about you
+or your Mac. It never travels with your device token and is not tied to your account. Sparkle can also
+attach a short description of the machine (its macOS version, model, processor and memory, and your
+preferred language); Awaitful for Mac does not turn that on, so none is sent. If that ever changes, it
+will be listed here first, with its own switch.
 
 **Turning it off.** The Mac app's Settings window has a switch for checking for updates. Turning it
-off stops the check, and stops this being sent with it. You will then need to update the app
-yourself, which is the trade.
+off stops the check. You will then need to update the app yourself, which is the trade.
 
 ## The browser extension
 
